@@ -1,0 +1,1475 @@
+diff --git a/package/SKSE/Plugins/TheosRenderPipeline/Lang/zh-CN.ini b/package/SKSE/Plugins/TheosRenderPipeline/Lang/zh-CN.ini
+index 441d6c9..82e35a2 100644
+--- a/package/SKSE/Plugins/TheosRenderPipeline/Lang/zh-CN.ini
++++ b/package/SKSE/Plugins/TheosRenderPipeline/Lang/zh-CN.ini
+@@ -1015,3 +1015,17 @@ NVIDIA flip metering is active.=NVIDIA 翻转计量正在运行。
+ VSync is off; the helper already paces without VSync.=垂直同步已关闭；助手已在无垂直同步时调整节奏。
+ 
+ Select Intel XeFG.=选择 Intel XeFG。
++
++[Strings]
++"Pascal DLSS-G x2 (research)" = "Pascal DLSS-G x2（研究版）"
++"DLSS-G x2 (Pascal research)" = "DLSS-G x2（Pascal 研究版）"
++"latency/Reflex unmeasured" = "延迟/Reflex 尚未测量"
++"Pascal DLSS-G x2; latency/Reflex unmeasured" = "Pascal DLSS-G x2；延迟/Reflex 尚未测量"
++"Current UI on real and generated frames" = "真实帧与生成帧均使用当前界面"
++"Pascal research supports x2 only." = "Pascal 研究版仅支持 x2。"
++"Apply switches XeFG and Pascal DLSS-G x2 live after a completed world frame. Latency/Reflex is unmeasured." = "应用后将在完整场景帧结束时实时切换 XeFG 与 Pascal DLSS-G x2。延迟/Reflex 尚未测量。"
++"Pascal research support was not enabled at startup; restart to enable it." = "启动时未启用 Pascal 研究支持；启用后需重启。"
++"Pascal research failure latched; restart to retry." = "Pascal 研究支持发生故障并已锁定；重启后可重试。"
++"Pascal research support did not start; restart to retry." = "Pascal 研究支持未能启动；重启后可重试。"
++"Pascal research requires 1920x1080 or 2560x1440 SDR output." = "Pascal 研究版要求 1920x1080 或 2560x1440 SDR 输出。"
++"Pascal research requires its initial output and render resolution; restore them or restart." = "Pascal 研究版要求初始输出和渲染分辨率；请恢复或重启。"
+diff --git a/src/FrameGen/NeuralRenderingFeatureSession.cpp b/src/FrameGen/NeuralRenderingFeatureSession.cpp
+index 3e62825..4dcc1ce 100644
+--- a/src/FrameGen/NeuralRenderingFeatureSession.cpp
++++ b/src/FrameGen/NeuralRenderingFeatureSession.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include "NeuralRenderingCreationContext.h"
+ #include "NeuralRenderingModulePathHook.h"
++#include "NgxParameters.h"
+ #include "NeuralRenderingRuntimeIdentity.h"
+ #include "NeuralRuntimeKernels.h"
+ #include "NeuralResearch.h"
+@@ -88,61 +89,7 @@ namespace TheosRenderPipeline::NeuralRendering
+ 			return ::LoadLibraryExW(path.c_str(), nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+ 		}
+ 
+-		// Research stand-in for NGX core's parameter map. Like the core's, Get
+-		// converts between numeric types and between pointer types.
+-		class ResearchParameters final : public NVSDK_NGX_Parameter
+-		{
+-		public:
+-			void Set(const char* a_name, unsigned long long a_value) override { Put(a_name, a_value); }
+-			void Set(const char* a_name, float a_value) override { Put(a_name, a_value); }
+-			void Set(const char* a_name, double a_value) override { Put(a_name, a_value); }
+-			void Set(const char* a_name, unsigned int a_value) override { Put(a_name, a_value); }
+-			void Set(const char* a_name, int a_value) override { Put(a_name, a_value); }
+-			void Set(const char* a_name, ID3D11Resource* a_value) override { Put(a_name, static_cast<void*>(a_value)); }
+-			void Set(const char* a_name, ID3D12Resource* a_value) override { Put(a_name, static_cast<void*>(a_value)); }
+-			void Set(const char* a_name, void* a_value) override { Put(a_name, a_value); }
+-			NVSDK_NGX_Result Get(const char* a_name, unsigned long long* a_value) const override { return Number(a_name, a_value); }
+-			NVSDK_NGX_Result Get(const char* a_name, float* a_value) const override { return Number(a_name, a_value); }
+-			NVSDK_NGX_Result Get(const char* a_name, double* a_value) const override { return Number(a_name, a_value); }
+-			NVSDK_NGX_Result Get(const char* a_name, unsigned int* a_value) const override { return Number(a_name, a_value); }
+-			NVSDK_NGX_Result Get(const char* a_name, int* a_value) const override { return Number(a_name, a_value); }
+-			NVSDK_NGX_Result Get(const char* a_name, ID3D11Resource** a_value) const override { return Pointer(a_name, a_value); }
+-			NVSDK_NGX_Result Get(const char* a_name, ID3D12Resource** a_value) const override { return Pointer(a_name, a_value); }
+-			NVSDK_NGX_Result Get(const char* a_name, void** a_value) const override { return Pointer(a_name, a_value); }
+-			void Reset() override { values_.clear(); }
+-			std::size_t Count() const { return values_.size(); }
+-
+-		private:
+-			using Value = std::variant<unsigned long long, float, double, unsigned int, int, void*>;
+-
+-			template <class T>
+-			void Put(const char* a_name, T a_value)
+-			{
+-				if (a_name) { values_[a_name] = a_value; }
+-			}
+-
+-			template <class T>
+-			NVSDK_NGX_Result Number(const char* a_name, T* a_value) const
+-			{
+-				const auto it = a_name ? values_.find(a_name) : values_.end();
+-				if (it == values_.end() || !a_value || std::holds_alternative<void*>(it->second)) { return NVSDK_NGX_Result_Fail; }
+-				std::visit([&](auto stored) {
+-					if constexpr (!std::is_pointer_v<decltype(stored)>) { *a_value = static_cast<T>(stored); }
+-				}, it->second);
+-				return NVSDK_NGX_Result_Success;
+-			}
+-
+-			template <class T>
+-			NVSDK_NGX_Result Pointer(const char* a_name, T** a_value) const
+-			{
+-				const auto it = a_name ? values_.find(a_name) : values_.end();
+-				if (it == values_.end() || !a_value || !std::holds_alternative<void*>(it->second)) { return NVSDK_NGX_Result_Fail; }
+-				*a_value = static_cast<T*>(std::get<void*>(it->second));
+-				return NVSDK_NGX_Result_Success;
+-			}
+-
+-			std::unordered_map<std::string, Value> values_;
+-		};
++		using NgxHost::ResearchParameters;
+ 
+ 		NVSDK_NGX_Result NVSDK_CONV DestroyResearchParameters(NVSDK_NGX_Parameter* a_parameters)
+ 		{
+diff --git a/src/FrameGen/NeuralRenderingModulePathHook.h b/src/FrameGen/NeuralRenderingModulePathHook.h
+index e19d5ae..9a1feee 100644
+--- a/src/FrameGen/NeuralRenderingModulePathHook.h
++++ b/src/FrameGen/NeuralRenderingModulePathHook.h
+@@ -1,29 +1,3 @@
+ #pragma once
+-
+-#include <Windows.h>
+-
+-#include <cstddef>
+-#include <filesystem>
+-#include <memory>
+-
+-namespace TheosRenderPipeline::NeuralRendering
+-{
+-	class ModulePathHook
+-	{
+-	public:
+-		ModulePathHook();
+-		~ModulePathHook();
+-
+-		ModulePathHook(const ModulePathHook&) = delete;
+-		ModulePathHook& operator=(const ModulePathHook&) = delete;
+-		ModulePathHook(ModulePathHook&&) = delete;
+-		ModulePathHook& operator=(ModulePathHook&&) = delete;
+-
+-		bool Install(HMODULE a_featureModule, const std::filesystem::path& a_normalLoaderPath);
+-		bool Restore();
+-
+-	private:
+-		struct State;
+-		std::unique_ptr<State> state_;
+-	};
+-}
++#include "NgxModulePathHook.h"
++namespace TheosRenderPipeline::NeuralRendering { using NgxHost::ModulePathHook; }
+diff --git a/src/FrameGen/NvidiaHostLifecycle.cpp b/src/FrameGen/NvidiaHostLifecycle.cpp
+index 969b220..a92e7c1 100644
+--- a/src/FrameGen/NvidiaHostLifecycle.cpp
++++ b/src/FrameGen/NvidiaHostLifecycle.cpp
+@@ -206,7 +206,7 @@ void NvidiaHost::OnPresentCompleted(HRESULT a_result)
+     // here would consume its output-count delta a second time.
+     const auto& backend = TheosRenderPipeline::SourceDLSSG::Backend::Get();
+     const auto& state = backend.Snapshot().state;
+-    if (backend.Provider() == TheosRenderPipeline::FrameGenerationProvider::NVIDIA) {
++    if (!backend.NativePascalPresenter() && backend.Provider() == TheosRenderPipeline::FrameGenerationProvider::NVIDIA) {
+     UpdateRuntimeDLSSGState(static_cast<std::uint32_t>(state.status), state.numFramesActuallyPresented, state.minWidthOrHeight,
+                             state.numFramesToGenerateMax);
+     }
+diff --git a/src/FrameGen/SourceDLSSGBackend.cpp b/src/FrameGen/SourceDLSSGBackend.cpp
+index d6a0dd9..847d3e3 100644
+--- a/src/FrameGen/SourceDLSSGBackend.cpp
++++ b/src/FrameGen/SourceDLSSGBackend.cpp
+@@ -1,3 +1,7 @@
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++#include "DlssgPascalResearch.h"
++#include "DlssgPascalSwitch.h"
++#endif
+ #include "ReShadeIntegration.h"
+ #include "../EngineScreenshot.h"
+ #include "SourceDLSSGBackend.h"
+@@ -357,6 +361,18 @@ namespace TheosRenderPipeline::SourceDLSSG
+             neuralCapability_.architecture ? "CUDA" : "device ID (CUDA did not report the architecture)",
+             neuralCapability_.deviceId, neuralCapability_.cudaReady, neuralCapability_.adapterMatched, neuralCapability_.NvidiaFeatures());
+         if (pascalResearch_) { logger::info("[NR Pascal] native presentation via Intel host; DLSS-G unavailable; research pack={}", NeuralRendering::PascalConfiguration().pack.string()); }
++#endif
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        pascalSwitchSupport_ = DlssgPascal::SupportRequested(neuralCapability_.Pascal() &&
++            neuralCapability_.adapterMatched && neuralCapability_.cudaReady && neuralCapability_.architecture == 61);
++        if (pascalSwitchSupport_) {
++            // Preserve the trial's Diagnostics startup default until the menu or
++            // startup helper writes an explicit normal provider preference.
++            const auto user = PluginPaths::Directory() / L"TheosRenderPipeline.User.ini";
++            const auto saved = GetPrivateProfileIntW(L"FrameGeneration", L"Provider", -1, user.c_str());
++            RequestProvider(ValidProvider(static_cast<int>(saved)) ? static_cast<FrameGenerationProvider>(saved) :
++                DlssgPascal::NativePresenterRequested(true) ? FrameGenerationProvider::NVIDIA : FrameGenerationProvider::XeFG);
++        }
+ #endif
+ 		adapterDevice_ = adapterDesc.DeviceId;
+ 		providerCapabilitiesKnown_ = true;
+@@ -370,12 +386,16 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		const auto startup = SelectProviderStartup(xeSSStartup || fsrStartup, NvidiaFrameGenerationAvailable(), RequestedProvider());
+ 		RequestProvider(startup.requested);
+ 		provider_ = startup.presenter;
+-		const bool intelStartup = provider_ == FrameGenerationProvider::XeFG;
++		bool intelStartup = provider_ == FrameGenerationProvider::XeFG;
++        nativePascalPresenter_ = PascalSwitchSupport() && !intelStartup;
+ 		// Keep the compatibility startup scope through swapchain creation and
+ 		// the initial NVIDIA session, as on the accepted NVIDIA path.
+ 		std::unique_ptr<MFGUnlock::StartupScope> nvidiaStartup;
+-		if (!intelStartup) { nvidiaStartup = std::make_unique<MFGUnlock::StartupScope>(mfgUnlock_); }
+-		if (intelStartup) {
++		if (!intelStartup && !NativePascalPresenter()) { nvidiaStartup = std::make_unique<MFGUnlock::StartupScope>(mfgUnlock_); }
++		if (NativePascalPresenter()) {
++            LARGE_INTEGER qpcFrequency{}; QueryPerformanceFrequency(&qpcFrequency);
++            logger::info("[DLSSG Pascal] startup native research presenter; SDK proxies disabled; qpcFrequency={} latency/Reflex=unmeasured",qpcFrequency.QuadPart);
++        } else if (intelStartup) {
+ 			logger::info("[FrameGeneration] Intel startup uses XeFG/XeLL; NVIDIA runtimes are not initialized");
+ 		} else if (!InitializeNvidia(a_directory) && !EnterStartupTransport()) { return fault_; }
+ 		logger::info("[FrameGeneration] startup upscaler={} requested={} presenter={}",
+@@ -385,6 +405,20 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		queueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+ 		if (!Check(device12_->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&queue_)), "presenting queue") ||
+ 			!Check(interop_.Initialize(device11_.Get(), device12_.Get(), queue_.Get()), "shared interop")) { return fault_; }
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (PascalSwitchSupport()) {
++            const bool started = DlssgPascal::StartResident(device11_.Get(), device12_.Get(), queue_.Get());
++            if (!started || DlssgPascal::NativeUnavailable(a_desc.BufferDesc.Width,a_desc.BufferDesc.Height,a_desc.BufferDesc.Format)) {
++                nativePascalPresenter_ = false; intelStartup = true;
++                provider_ = FrameGenerationProvider::XeFG; RequestProvider(provider_);
++            }
++            // Stable presentation queue and timelines survive every Intel epoch.
++            if (!Check(device12_->CreateCommandQueue(&queueDesc,IID_PPV_ARGS(&nativePascalPresentQueue_)),"Pascal presentation queue") ||
++                !Check(nativePascalOutputInterop_.Initialize(device11_.Get(),device12_.Get(),nativePascalPresentQueue_.Get()),"Pascal output interop") ||
++                !Check(device12_->CreateFence(0,D3D12_FENCE_FLAG_NONE,IID_PPV_ARGS(&nativePascalCopyFence_)),"Pascal copy fence") ||
++                !Check(device12_->CreateFence(0,D3D12_FENCE_FLAG_NONE,IID_PPV_ARGS(&nativePascalPresentFence_)),"Pascal presentation fence")) return fault_;
++        }
++#endif
+ 		interop_.Timer().SetSink([](void*, const D3D12StageSample& sample) {
+ 			PerformanceTuning::GetSingleton()->RecordD3D12Stage(sample.stage, sample.ms, sample.frame, sample.bounded);
+ 		}, nullptr);
+@@ -404,7 +438,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 			logger::warn("[DLSSNR Source] presenting queue does not expose GPU timestamp frequency; CPU boundary timing remains available");
+ 		}
+ #endif
+-		if (!intelStartup && !startupTransport_ && !UpgradeNvidiaFactory() && !EnterStartupTransport()) { return fault_; }
++		if (!NativePascalPresenter() && !intelStartup && !startupTransport_ && !UpgradeNvidiaFactory() && !EnterStartupTransport()) { return fault_; }
+ 		auto desc = a_desc;
+ 		window_ = a_desc.OutputWindow;
+ 		{
+@@ -427,6 +461,9 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		// The pinned DLSS-G runtime submits immediate Presents with ALLOW_TEARING,
+ 		// including generation-off startup. DXGI requires this creation flag.
+ 		desc.Flags |= DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (NativePascalPresenter() && !DlssgPascal::NativeAllowsTearing()) desc.Flags &= ~DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
++#endif
+ 		desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+ 		presenterDesc_ = desc;
+ 		ComPtr<IDXGISwapChain> native;
+@@ -436,7 +473,12 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		if (xeSSStartup &&
+ 			!Check(xess_.Open(device12_.Get(), PluginPaths::IntelDirectory()), "XeSS context", "XeSS")) { return fault_; }
+ 		presenterAttempted_ = true; // Never fall back after any presenter factory call, even if it returns failure.
+-		if (startupTransport_) {
++        if (NativePascalPresenter()) {
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++            if (!Check(nativeFactory_->CreateSwapChain(nativePascalPresentQueue_.Get(), &desc, &native), "Pascal true native swapchain")) return fault_;
++#endif
++            providerStatus_ = "Pascal research native x2; latency/Reflex unmeasured";
++        } else if (startupTransport_) {
+ 			if (!Check(nativeFactory_->CreateSwapChain(queue_.Get(), &desc, &native), "normal startup transport")) { return fault_; }
+ 		} else if (intelStartup) {
+ 			if (!CheckXeFG(xefg_.Probe(device12_.Get(), PluginPaths::IntelDirectory(), xefgTensorRequested_)) ||
+@@ -471,7 +513,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		// Steady measures first; only a Fixed cap applies from the first frame.
+ 		session_.RequestOutputFrameLimitUs(static_cast<FrameLimitMode>(frameLimit_.load(std::memory_order_relaxed)) == FrameLimitMode::Fixed ?
+ 			OutputFrameLimitUs(outputFPSLimit_.load(std::memory_order_relaxed)) : 0);
+-		if (!intelStartup && !startupTransport_) {
++		if (!NativePascalPresenter() && !intelStartup && !startupTransport_) {
+ 			if (!CheckSession(session_.Start(api_, 1))) { return fault_; }
+ 			nvidiaSessionStarted_ = true;
+ 			mfgUnlock_.Tick();
+@@ -483,7 +525,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		const auto rebuild = wrapper->RebuildBuffers();
+ 		if (FAILED(rebuild)) { wrapper->Release(); return rebuild; }
+ 		ready_ = true;
+-		status_ = startupTransport_ ? providerStatus_ : "source Streamline swapchain ready; generation off until valid inputs";
++		status_ = startupTransport_ || NativePascalPresenter() ? providerStatus_ : "source Streamline swapchain ready; generation off until valid inputs";
+ 		logger::info("[SourceDLSSG] {} {}x{} format={} buffers=2", status_, desc.BufferDesc.Width, desc.BufferDesc.Height, static_cast<int>(desc.BufferDesc.Format));
+ 		*a_result = wrapper;
+ 		return S_OK;
+@@ -633,6 +675,11 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 			}
+ 		}
+ 		guides.displayWidth = a_width; guides.displayHeight = a_height;
++        if (NativePascalPresenter()) {
++            nativePascalPrepared_ = true;
++            nativePascalLayers_ = a_hudless && a_ui && a_neuralEligible;
++            return true;
++        }
+ 		if (nativePresenterFallback_) { fallbackPrepared_ = true; return true; }
+ 		if (nvidiaNeedsPresent_) { return true; } // Establish the new native presenter before Reflex markers.
+ 		if (provider_ == FrameGenerationProvider::XeFG) {
+@@ -743,12 +790,12 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 	VSyncConfiguration Backend::PresentationConfiguration() const
+ 	{
+ 		bool meter = false;
+-		if (provider_ == FrameGenerationProvider::XeFG && XeFGFlipMetering()) {
++		if (!NativePascalPresenter() && provider_ == FrameGenerationProvider::XeFG && XeFGFlipMetering()) {
+ 			const auto flags = xefg_.PacingStats().flags;
+ 			meter = XeFGPacing::CanMeter(flags);
+ 		}
+ 		const bool required = provider_ == FrameGenerationProvider::NVIDIA && DLSSGVSyncOffRequired() &&
+-			!startupTransport_ && !nativePresenterFallback_ && session_.Snapshot().GenerationActive();
++			!startupTransport_ && !NativePascalPresenter() && !nativePresenterFallback_ && session_.Snapshot().GenerationActive();
+ 		return {VSyncConfigurationMode(), meter, (presenterDesc_.Flags & DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING) != 0, required};
+ 	}
+ 	void Backend::ObserveVSync(VSyncSubmission submission, HRESULT result)
+@@ -786,19 +833,19 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		const auto oldGeneration = session_.Snapshot().generationRequested;
+ 		const auto oldLimited = session_.Snapshot().generationLimited;
+ 		const auto oldRecomposition = session_.Snapshot().options.enableUserInterfaceRecomposition;
+-		if (!startupTransport_ && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::NVIDIA) { mfgUnlock_.Tick(); }
++		if (!startupTransport_ && !NativePascalPresenter() && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::NVIDIA) { mfgUnlock_.Tick(); }
+ 		session_.SetMFGUnlockState(mfgUnlock_.Snapshot().UsesCompatibilityUnlock(), mfgUnlock_.Snapshot().Ready());
+ 		session_.RequestGeneration(GenerationConfiguration());
+ 		session_.RequestReflexMode(ReflexConfiguration());
+ 		session_.RequestUIRecomposition(UIRecompositionConfiguration());
+-		if (releaseForPreset_.exchange(false, std::memory_order_relaxed) && !startupTransport_ && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::NVIDIA) {
++		if (releaseForPreset_.exchange(false, std::memory_order_relaxed) && !startupTransport_ && !NativePascalPresenter() && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::NVIDIA) {
+ 			session_.RequestFeatureRelease();
+ 			logger::info("[SourceDLSSG] frame generation preset {}: releasing DLSS-G for one Present to recreate it",
+ 				PresetLabel(PresetConfiguration()));
+ 		}
+ 		session_.RequestOnlyGenerated(XeFGOnlyGenerated());
+ 		session_.RequestOutputFrameLimitUs(UpdateFrameLimit());
+-		const bool prepared = nativePresenterFallback_ ? fallbackPrepared_ : provider_ == FrameGenerationProvider::XeFG ? xefg_.Snapshot().prepared :
++		const bool prepared = NativePascalPresenter() ? nativePascalPrepared_ : nativePresenterFallback_ ? fallbackPrepared_ : provider_ == FrameGenerationProvider::XeFG ? xefg_.Snapshot().prepared :
+ 			session_.Snapshot().stage == SessionStage::Rendering;
+ 		if (prepared) {
+ 			if (uiSource_ && !Check(interop_.CopyInput(uiSource_.Get(), ui_), "late UI copy")) { return fault_; }
+@@ -887,7 +934,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 			if (xefgSettled) { logger::info("[XeFG] frames settled after {} warm-up frames; generation may start", xefgSettle_.Held()); }
+ 		}
+ 		const bool generationAllowed = !nativePresenterFallback_ && enabled_ && !transitionBlocked && transitionWarmup == 0 && xefgSettled;
+-		if (!nativePresenterFallback_ && provider_ == FrameGenerationProvider::XeFG) {
++		if (!NativePascalPresenter() && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::XeFG) {
+ 			// The same premultiplied UI layer DLSS-G recomposes. The HDR targets are
+ 			// current only when HDR output composed this prepared frame; otherwise
+ 			// XeFG holds generation rather than interpolate an older world image.
+@@ -933,7 +980,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 			!Check(interop_.Submit(Work::SwapChain), "submit native output copy")) { return fault_; }
+ 		xefgSubmitTime_ = std::chrono::steady_clock::now();
+ 		xefgBeatPaced_ = false; xefgBeatHoldMs_ = 0;
+-		if (provider_ == FrameGenerationProvider::XeFG && XeFGModelBeatRequested() &&
++		if (!NativePascalPresenter() && provider_ == FrameGenerationProvider::XeFG && XeFGModelBeatRequested() &&
+ 			!XeFGModelBeatUnavailable() && xefgFrameAlternate_ && xefg_.Snapshot().enabled &&
+ 			xefgFrameModel_ != NRModelActivity::Unknown && !frameNeuralReset_ && !frameNeuralModelChanged_) {
+ 			const auto decision = xefgModelBeat_.Plan(
+@@ -957,9 +1004,9 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 				return S_OK;
+ 			});
+ 		}
+-		if (!startupTransport_ && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::NVIDIA && !nvidiaNeedsPresent_ && ((prepared && !CheckSession(session_.CompleteInputWrites())) ||
++		if (!startupTransport_ && !NativePascalPresenter() && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::NVIDIA && !nvidiaNeedsPresent_ && ((prepared && !CheckSession(session_.CompleteInputWrites())) ||
+ 			!CheckSession(session_.BeforePresent(generationAllowed)))) { return fault_; }
+-		if (!nativePresenterFallback_ && provider_ == FrameGenerationProvider::XeFG && !CheckXeFG(xefg_.FinalizePresent())) { return fault_; }
++		if (!NativePascalPresenter() && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::XeFG && !CheckXeFG(xefg_.FinalizePresent())) { return fault_; }
+ 		if (oldReflexRequest != session_.Snapshot().reflexRequested ||
+ 			oldReflexSubmitted != session_.Snapshot().reflexSubmitted || oldFrameLimit != session_.Snapshot().frameLimitSubmittedUs) {
+ 			logger::info("[SourceDLSSG] Reflex frame={} requested={} submitted={} generation={} outputLimitUs={}",
+@@ -1002,16 +1049,57 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 			}
+ 		}
+ 		neuralFrameBegun_ = neuralEvaluatedEarly_ = frameNeuralModelChanged_ = false;
++#endif
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (NativePascalPresenter()) {
++            const auto scene = hudless_.texture12.Get();
++#if !defined(TRP_NO_NEURAL_RENDERING)
++            if(active && neuralPass_) logger::info("[DLSSG Pascal NR] application={} early={} activity={} evaluations={} gap={} intervalMs={:.3f}",
++                nativePascalFrame_,options.WorldOnly(),static_cast<unsigned>(neuralPass_->ModelActivity()),neuralSnapshot_.evaluations,
++                neuralPass_->ModelRateGap(),neuralPass_->ModelRateIntervalMs());
++#endif
++            const bool compatible = scene && scene->GetDesc().Format == a_destination->GetDesc().Format &&
++                scene->GetDesc().Width == a_destination->GetDesc().Width && scene->GetDesc().Height == a_destination->GetDesc().Height &&
++                !hdrNative_ && a_colorSpace == DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709 && prepared && nativePascalLayers_ && uiSource_;
++            const auto submitted = DlssgPascal::SubmitNative(device11_.Get(),device12_.Get(),queue_.Get(),nativePascalPresentQueue_.Get(),
++                scene,depth_.texture12.Get(),motion_.texture12.Get(),ui_.texture12.Get(),frameConstants_,nativePascalFrame_,
++                compatible && enabled_ && !transitionBlocked && transitionWarmup == 0);
++            nativePascalGenerated_ = submitted == S_OK;
++            if (!Check(submitted,"Pascal finished-scene evaluation")) return fault_;
++        }
+ #endif
+ 		return S_OK;
+ 	}
+ 	HRESULT Backend::AfterPresent(HRESULT a_result)
+ 	{
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (PascalSwitchSupport()) {
++            const int requested = DlssgPascal::PollProviderRequest();
++            if (ValidProvider(requested)) RequestProvider(static_cast<FrameGenerationProvider>(requested));
++        }
++#endif
+ 		// Preserve DXGI's actual failure before the session records its generic
+ 		// Present fault. Logs and subsequent calls must not replace device loss
+ 		// (or another native error) with an unexplained E_FAIL.
+ 		if (FAILED(a_result)) { Check(a_result, "native Present"); }
+ 		if (FAILED(a_result)) { return a_result; }
++        if (NativePascalPresenter()) {
++            nativePascalPrepared_ = nativePascalLayers_ = false;
++            ++nativePascalFrame_;
++            // The only cross-API reuse boundary. This queues a GPU dependency;
++            // no CPU drain in steady state. It covers the producer snapshots
++            // and Evaluate. The presentation worker reads retained snapshots,
++            // never the borrowed producer inputs. Its composition retirement
++            // is separately checked on each slot's presentation fence timeline.
++            if (!Check(interop_.WaitForInputReaders(nullptr,0),"Pascal producer reuse bridge")) return fault_;
++            providerSwitchPending_ = PreflightProviderSwitch();
++            PollDisplayHDR(false);
++            if (!TransitionBlocked()) {
++                auto remaining=transitionWarmupPresents_.load(std::memory_order_acquire);
++                while(remaining && !transitionWarmupPresents_.compare_exchange_weak(remaining,remaining-1,std::memory_order_acq_rel)) {}
++            }
++            return a_result;
++        }
+ 		if (startupTransport_) {
+ 			if (!Check(interop_.WaitForInputReaders(nullptr, 0), "normal post-Present fence bridge") ||
+ 				!Check(interop_.Drain(), "normal presentation retirement")) { return fault_; }
+@@ -1204,6 +1292,9 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		}
+ 		const auto previous = transitionBlocked_.exchange(a_blocked, std::memory_order_acq_rel);
+ 		if (previous == a_blocked) { return; }
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (NativePascalPresenter()) { DlssgPascal::NativeSceneChanged(); nativePascalPresent_.Cancel(); }
++#endif
+ 		transitionWarmupPresents_.store(
+ 			a_blocked ? 0 : TransitionWarmupPresents, std::memory_order_release);
+ 		if (a_blocked) {
+@@ -1214,14 +1305,28 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 	}
+ 	bool Backend::Quiesce(RetirementPurpose purpose)
+ 	{
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        // A deferred native Present must finish/cancel before any fault return,
++        // retirement, resize or release can detach its destination.
++        if (NativePascalPresenter()) {
++            const auto result = nativePascalPresent_.Collect(true);
++            if (FAILED(result)) Check(result, "Pascal asynchronous Present retirement");
++            if (nativePascalLastPresent_ && !Check(queue_->Wait(nativePascalPresentFence_.Get(),nativePascalLastPresent_),
++                "Pascal presentation retirement bridge")) return false;
++        }
++#endif
+ 		xefgModelBeat_.Reset(); xefgBeatPaced_ = false;
+ 		enabled_ = false;
+ 		ResetPresentationFeedback();
+ 		if (FAILED(fault_)) { return false; } // Never destroy a failed, unsubmitted NR recording.
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (NativePascalPresenter() && !DlssgPascal::RetireNative()) { Check(E_FAIL,"Pascal lifecycle retirement"); return false; }
++#endif
++        nativePascalPrepared_ = nativePascalLayers_ = nativePascalGenerated_ = false;
+ 		if (!ready_) { return SUCCEEDED(interop_.Drain()); }
+-		if (!nativePresenterFallback_ && !presenterReplacement_.Pending() && provider_ == FrameGenerationProvider::XeFG) {
++		if (!NativePascalPresenter() && !nativePresenterFallback_ && !presenterReplacement_.Pending() && provider_ == FrameGenerationProvider::XeFG) {
+ 			if (!CheckXeFG(xefg_.Disable())) { return false; }
+-		} else if (!nativePresenterFallback_ && !presenterReplacement_.Pending() &&
++		} else if (!NativePascalPresenter() && !nativePresenterFallback_ && !presenterReplacement_.Pending() &&
+ 			session_.Snapshot().stage != SessionStage::Stopped && !CheckSession(session_.Stop())) { return false; }
+ 		bool retainedNeural = false;
+ #if !defined(TRP_NO_NEURAL_RENDERING)
+@@ -1451,7 +1556,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 	}
+ 	bool Backend::ResumeAfterResize()
+ 	{
+-		if (startupTransport_ || nativePresenterFallback_) { return Ready(); }
++		if (startupTransport_ || NativePascalPresenter() || nativePresenterFallback_) { return Ready(); }
+ 		if (nvidiaNeedsPresent_) { return Ready(); }
+ 		if (provider_ == FrameGenerationProvider::XeFG) { xefg_.ResetHistory(); return Ready(); }
+ 		return Ready() && CheckSession(session_.ResumeAfterResize());
+@@ -1472,6 +1577,19 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 	bool Backend::PreflightProviderSwitch()
+ 	{
+ 		if (nativePresenterFallback_ || presenterReplacement_.Pending()) { return false; }
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (PascalSwitchSupport()) {
++            const auto request = RequestedProvider();
++            const auto reason = PascalSwitchUnavailable();
++            const auto action = DlssgPascal::PlanSwitch(provider_,request,TransitionBlocked(),cameraAvailable_,
++                FAILED(fault_) || DlssgPascal::Failed(),request != FrameGenerationProvider::NVIDIA || !reason,false);
++            if (action == DlssgPascal::SwitchAction::Refuse) {
++                providerStatus_ = reason ? reason : "Pascal research failure latched; restart to retry.";
++                RequestProvider(provider_);return false;
++            }
++            if (action != DlssgPascal::SwitchAction::Replace && !recreateXeFG_) return false;
++        }
++#endif
+ 		// Normalize before transition/camera gates, including a later Apply of a
+ 		// saved NVIDIA default on unsupported hardware. No INI is written here.
+ 		RequestProvider(RequestedProvider());
+@@ -1532,7 +1650,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 			return frameOutputIntervalUs_ = mode == FrameLimitMode::Fixed ? OutputFrameLimitUs(outputFPSLimit_.load(std::memory_order_relaxed)) : 0;
+ 		}
+ 		// The limiters cap output, so scale the rendered cap by this frame's multiplier.
+-		const unsigned outputs = provider_ == FrameGenerationProvider::XeFG ?
++		const unsigned outputs = NativePascalPresenter() ? (nativePascalGenerated_ ? 2u : 1u) : provider_ == FrameGenerationProvider::XeFG ?
+ 			(xefg_.Snapshot().enabled ? xefg_.Snapshot().generatedFrames + 1 : 1u) :
+ 			(GenerationEnabled(session_.Snapshot().options.mode) ? session_.Snapshot().options.numFramesToGenerate + 1 : 1u);
+ 		// Generation turning on, off or changing multiplier changes the cost and
+@@ -1548,8 +1666,27 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		steadyRenderedFPS_.store(static_cast<float>(steadyPacing_.TargetFPS()), std::memory_order_relaxed);
+ 		return frameOutputIntervalUs_ = SteadyOutputIntervalUs(steadyPacing_.TargetUs(), outputs);
+ 	}
++    void Backend::PaceNativePascalOutput()
++    {
++        // Native output limiter: each actual release gets its own deadline.
++        // VSync is independently selected by the ordinary DXGI policy.
++        if (!NativePascalPresenter()) return;
++        const auto now=std::chrono::steady_clock::now();
++        if (frameOutputIntervalUs_ && nativePascalRelease_ != std::chrono::steady_clock::time_point{}) {
++            const auto deadline=nativePascalRelease_+std::chrono::microseconds(frameOutputIntervalUs_);
++            if(deadline>now) std::this_thread::sleep_until(deadline);
++        }
++        nativePascalRelease_=std::chrono::steady_clock::now();
++    }
+ 	HRESULT Backend::CreatePresenter(FrameGenerationProvider provider, IDXGISwapChain** result)
+ 	{
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (PascalSwitchSupport() && provider == FrameGenerationProvider::NVIDIA) {
++            if (!replacementNative_) return E_UNEXPECTED;
++            const auto rebound = PresenterFactory::NativeFallbackAfterRetirement(replacementNative_.Get(),nativePascalPresentQueue_.Get());
++            return FAILED(rebound) ? rebound : replacementNative_.CopyTo(result);
++        }
++#endif
+ 		std::unique_ptr<MFGUnlock::StartupScope> nvidiaStartup;
+ 		if (provider == FrameGenerationProvider::NVIDIA) {
+ 			nvidiaStartup = std::make_unique<MFGUnlock::StartupScope>(mfgUnlock_);
+@@ -1567,7 +1704,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		// Probe the actual DXGI object, never Intel's proxy: a retained proxy
+ 		// makes xefgSwapChainDestroy fail even when no external owner exists.
+ 		auto* native = xefg_.NativeSwapChain();
+-		if (!native && (nativePresenterFallback_ || provider_ == FrameGenerationProvider::NVIDIA)) { native = retainedNative_.Get(); }
++		if (!native && (PascalSwitchSupport() || NativePascalPresenter() || nativePresenterFallback_ || provider_ == FrameGenerationProvider::NVIDIA)) { native = retainedNative_.Get(); }
+ 		PresenterReleaseProbe probe(native);
+ 		logger::info("[Presenter release] before hwnd={} windowed={} describe=0x{:08X} fullscreenQuery=0x{:08X} native={} buffers={} "
+ 			"wrapperInterfaces={}/{}/{}/{}/{} wrapperBuffers={}/{} retainedProxy={} sdk={} xell={} hdrPass={} hdrOutput={} reuseNative={}",
+@@ -1617,8 +1754,9 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		if (startupTransport_) { return true; } // Partial startup ownership is retained until restart.
+ 		if (!presenterReplacement_.Pending()) {
+ 			if (!providerSwitchPending_) {
+-				return nativePresenterFallback_ || provider_ != FrameGenerationProvider::XeFG || CheckXeFG(xefg_.BeginFrame());
++				return NativePascalPresenter() || nativePresenterFallback_ || provider_ != FrameGenerationProvider::XeFG || CheckXeFG(xefg_.BeginFrame());
+ 			}
++            if (PascalSwitchSupport() && !PreflightProviderSwitch()) { providerSwitchPending_=false;return true; }
+ 			replacementProvider_ = RequestedProvider();
+ 			replacementFrame_ = FrameIndex();
+ 			logger::info("[FrameGeneration] replacing presenter current={} requested={} depth={}->{} mfgRecreate={} tensorRecreate={}",
+@@ -1626,14 +1764,24 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 				frameConstants_.depthInverted == sl::eTrue, XeFGNeedsRecreation(xefg_.Snapshot().experimentalMFG, XeFGConfiguration(),
+                     xefg_.Snapshot().vsyncCadence, XeFGVSyncCadence()),
+ 				xefg_.ProbedTensorRequest() != xefgTensorRequested_.load());
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++            if (NativePascalPresenter()) {
++                DlssgPascal::NativeSceneChanged();
++                const auto retired = DlssgPascal::RetireForSwitch(
++                    [&] {return nativePascalPresent_.Collect(true);},
++                    [&] {return nativePascalLastPresent_ ? queue_->Wait(nativePascalPresentFence_.Get(),nativePascalLastPresent_) : S_OK;},
++                    [&] {return DlssgPascal::RetireNative() ? S_OK : E_FAIL;});
++                if (!Check(retired,"Pascal provider-switch retirement")) return false;
++            }
++#endif
+ 			if (provider_ == FrameGenerationProvider::XeFG && !CheckXeFG(xefg_.Disable())) { return false; }
+ 			if (!Check(interop_.SignalD3D11(Work::SwapChain), "last producer work before provider change") ||
+ 				!Check(interop_.WaitForInputReaders(nullptr, 0), "provider queue retirement bridge") ||
+ 				!Check(interop_.Drain(), "retire shared work before provider change")) { return false; }
+ 			// The factory reuses the retired native transport while Intel replaces
+ 			// its proxy, instead of asking DXGI for a second flip chain on HWND.
+-			if (provider_ == FrameGenerationProvider::XeFG && replacementProvider_ == FrameGenerationProvider::XeFG) {
+-				replacementNative_ = xefg_.NativeSwapChain();
++			if (PascalSwitchSupport() || (provider_ == FrameGenerationProvider::XeFG && replacementProvider_ == FrameGenerationProvider::XeFG)) {
++                replacementNative_ = NativePascalPresenter() ? retainedNative_.Get() : xefg_.NativeSwapChain();
+ 				if (!replacementNative_) { return Check(E_UNEXPECTED, "missing native XeFG rebuild owner"); }
+ 			}
+ 			if (!Check(ReleasePresenter(wrapper), "release old presenter and SDK ownership")) { return false; }
+@@ -1672,15 +1820,30 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		nativePresenterFallback_ = presenterReplacement_.Native();
+ 		replacementNative_.Reset();
+ 		provider_ = replacementProvider_; recreateXeFG_ = providerSwitchPending_ = false;
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (PascalSwitchSupport()) {
++            nativePascalPresenter_ = provider_ == FrameGenerationProvider::NVIDIA && !nativePresenterFallback_;
++            nativePascalFrame_ = replacementFrame_ + 1;
++            nativePascalPrepared_ = nativePascalLayers_ = nativePascalGenerated_ = false;
++            nativePascalRelease_ = {};
++            nativePascalPresent_.Reset();
++            wrapper.gameIndex_ = wrapper.inner3_->GetCurrentBackBufferIndex();
++            xefgSettle_.Reset();xefgModelBeat_.Reset();xefgBeatPaced_=false;
++            xefgPreviousHostUs_=xefgPreviousInnerUs_=0;xefgReuseMs_.clear();xefgSleepMs_.clear();
++            lastHostFrame_={};steadyPacing_.Reset();steadyLast_={};steadyOutputs_=0;steadyRenderedFPS_.store(0);
++            DlssgPascal::NativeSceneChanged();
++        }
++#endif
+ 		if (nativePresenterFallback_) { RequestProvider(provider_); }
+ 		presenterPresents_ = 0; presenterReplaced_ = true;
+ 		ResetPresentationFeedback();
+ 		transitionWarmupPresents_.store(TransitionWarmupPresents);
+ 		neuralHistory_.Invalidate();
+ 		hdrColorSpaceApplied_ = false; ApplyNativeColorSpace();
+-		nvidiaNeedsPresent_ = !startupTransport_ && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::NVIDIA;
++		nvidiaNeedsPresent_ = !startupTransport_ && !NativePascalPresenter() && !nativePresenterFallback_ && provider_ == FrameGenerationProvider::NVIDIA;
+ 		providerStatus_ = nativePresenterFallback_ ? "Native presentation restored; frame generation unavailable until restart" :
+ 			std::format("{} presenter; latency owner={}", ProviderName(provider_), provider_ == FrameGenerationProvider::XeFG ? "XeLL" : "Reflex");
++        if (NativePascalPresenter()) providerStatus_ = "Pascal research native x2; latency/Reflex unmeasured";
+ 		if (nvidiaNeedsPresent_) { providerStatus_ = "NVIDIA replacement waiting for first Present; Reflex suspended"; }
+ 		logger::info("[FrameGeneration] provider change complete {}; shared DLSS/NR resources retained", providerStatus_);
+ 		return true;
+@@ -1730,7 +1893,7 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 	void Backend::ObservePresentTiming(double a_prepareMs, double a_presentMs, double a_finishMs, double hostStartUs, double innerStartUs)
+ 	{
+ 		++presenterPresents_;
+-		if (provider_ == FrameGenerationProvider::XeFG && !xefg_.TensorInUse() && !presenterReplaced_) {
++		if (!NativePascalPresenter() && provider_ == FrameGenerationProvider::XeFG && !xefg_.TensorInUse() && !presenterReplaced_) {
+ 			// Correlate actual model activity with this host frame; never infer it
+ 			// from frame parity or the (delayed) telemetry query results. Bound log
+ 			// work to 48 consecutive frames per 600, also with the experiment off.
+@@ -1779,8 +1942,21 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 			intel ? state.epoch : session_.Snapshot().presentationEpoch, presenterPresents_, replaced,
+ 			GenerationActive(), EffectiveMultiplier(), intel ? state.sleepMs : 0.0f, slowPresent_.TakeSuppressed());
+ 	}
++    const char* Backend::PascalSwitchUnavailable() const
++    {
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        if (PascalResearchActive()) {
++            if (!PascalSwitchSupport()) return "Pascal research support was not enabled at startup; restart to enable it.";
++            if (FAILED(fault_) || nativePresenterFallback_) return "Pascal research failure latched; restart to retry.";
++            return DlssgPascal::NativeUnavailable(presenterDesc_.BufferDesc.Width,presenterDesc_.BufferDesc.Height,
++                hdrNative_ ? 0u : static_cast<unsigned>(presenterDesc_.BufferDesc.Format),motion_.desc.Width,motion_.desc.Height);
++        }
++#endif
++        return nullptr;
++    }
+ 	bool Backend::NvidiaSwitchBlocked() const
+ 	{
++        if (PascalSwitchSupport()) return false; // Direct NGX owner never enters Streamline.
+ #if !defined(TRP_NO_NEURAL_RENDERING)
+ 		return NvidiaSwitchNeedsRestart(nvidiaInitialized_, NeuralRendering::PublicNGXInitializedInProcess());
+ #else
+diff --git a/src/FrameGen/SourceDLSSGBackend.h b/src/FrameGen/SourceDLSSGBackend.h
+index f02d851..2d532d0 100644
+--- a/src/FrameGen/SourceDLSSGBackend.h
++++ b/src/FrameGen/SourceDLSSGBackend.h
+@@ -4,6 +4,9 @@
+ #include "NeuralAdmission.h"
+ #include "NeuralRecovery.h"
+ #include "XeFGModelBeat.h"
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++#include "DlssgPascalPacing.h"
++#endif
+ #include <chrono>
+ #include "SourceRetirementPolicy.h"
+ #include "PresentationVSync.h"
+@@ -92,9 +95,9 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 			return {(value & 0x100u) != 0, value & 0xffu};
+ 		}
+ 		const std::string& ProviderStatus() const { return providerStatus_; }
+-		bool GenerationActive() const { return Ready() && !startupTransport_ && !nativePresenterFallback_ && !presenterReplacement_.Pending() && (provider_ == FrameGenerationProvider::XeFG ? xefg_.Snapshot().enabled : session_.Snapshot().GenerationActive()); }
+-		unsigned EffectiveMultiplier() const { return startupTransport_ || nativePresenterFallback_ ? 1 : provider_ == FrameGenerationProvider::XeFG ? xefg_.Snapshot().generatedFrames+1 : session_.Snapshot().options.numFramesToGenerate + 1; }
+-		std::uint32_t FrameIndex() const { return startupTransport_ ? transportFrame_ : nativePresenterFallback_ || presenterReplacement_.Pending() ? replacementFrame_ : provider_ == FrameGenerationProvider::XeFG ? xefg_.Snapshot().frameId : nvidiaNeedsPresent_ ? xefg_.Snapshot().frameId + 1 : session_.Snapshot().frameIndex; }
++		bool GenerationActive() const { if(NativePascalPresenter()) return nativePascalGenerated_; return Ready() && !startupTransport_ && !nativePresenterFallback_ && !presenterReplacement_.Pending() && (provider_ == FrameGenerationProvider::XeFG ? xefg_.Snapshot().enabled : session_.Snapshot().GenerationActive()); }
++		unsigned EffectiveMultiplier() const { if(NativePascalPresenter()) return nativePascalGenerated_?2:1; return startupTransport_ || nativePresenterFallback_ ? 1 : provider_ == FrameGenerationProvider::XeFG ? xefg_.Snapshot().generatedFrames+1 : session_.Snapshot().options.numFramesToGenerate + 1; }
++		std::uint32_t FrameIndex() const { return startupTransport_ ? transportFrame_ : NativePascalPresenter() ? nativePascalFrame_ : nativePresenterFallback_ || presenterReplacement_.Pending() ? replacementFrame_ : provider_ == FrameGenerationProvider::XeFG ? xefg_.Snapshot().frameId : nvidiaNeedsPresent_ ? xefg_.Snapshot().frameId + 1 : session_.Snapshot().frameIndex; }
+ 		bool ApplyProviderSwitch(SwapChain& wrapper);
+ 		bool PresenterRecoveryPending() const { return presenterReplacement_.Pending(); }
+ 		// A live switch to NVIDIA would be refused: NR initialized NGX before
+@@ -253,7 +256,23 @@ namespace TheosRenderPipeline::SourceDLSSG
+             return NvidiaAdapter() && !pascalResearch_;
+ #endif
+         }
+-		bool NvidiaFrameGenerationAvailable() const { return NvidiaFeaturesAvailable() && !FrameGenerationUnsupportedReported(); }
++		bool NvidiaFrameGenerationAvailable() const { return PascalSwitchSupport() || (NvidiaFeaturesAvailable() && !FrameGenerationUnsupportedReported()); }
++        bool PascalSwitchSupport() const {
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++            return pascalSwitchSupport_;
++#else
++            return false;
++#endif
++        }
++        const char* PascalSwitchUnavailable() const;
++        bool NativePascalPresenter() const {
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++            return nativePascalPresenter_;
++#else
++            return false;
++#endif
++        }
++        void PaceNativePascalOutput();
+ 		bool PascalResearchActive() const { return pascalResearch_; }
+ 		HRESULT BeforePresent(ID3D12Resource* a_source, ID3D12Resource* a_destination, DXGI_COLOR_SPACE_TYPE a_colorSpace);
+ 		HRESULT AfterPresent(HRESULT a_result);
+@@ -270,7 +289,19 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		bool startupTransport_{}, presenterAttempted_{};
+ 		std::uint32_t transportFrame_{};
+ 		std::string startupFailure_;
+-		bool pascalResearch_{};
++        bool pascalResearch_{};
++        // Research owner stays resident; the active transport follows the ordinary provider request.
++        bool pascalSwitchSupport_{};
++        bool nativePascalPresenter_{}, nativePascalPrepared_{}, nativePascalGenerated_{}, nativePascalLayers_{};
++        std::uint32_t nativePascalFrame_{};
++        std::chrono::steady_clock::time_point nativePascalRelease_{};
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        DlssgPascal::PacedPresent nativePascalPresent_;
++        Interop nativePascalOutputInterop_;
++        Microsoft::WRL::ComPtr<ID3D12CommandQueue> nativePascalPresentQueue_;
++        Microsoft::WRL::ComPtr<ID3D12Fence> nativePascalCopyFence_, nativePascalPresentFence_;
++        std::uint64_t nativePascalCopySerial_{}, nativePascalPresentSerial_{}, nativePascalLastPresent_{};
++#endif
+ 		bool Load(const std::filesystem::path& a_directory);
+ 		bool InitializeNvidia(const std::filesystem::path& directory);
+ 		bool UpgradeNvidiaFactory();
+diff --git a/src/FrameGen/SourceDLSSGInterop.cpp b/src/FrameGen/SourceDLSSGInterop.cpp
+index 5060a3a..c6d21e4 100644
+--- a/src/FrameGen/SourceDLSSGInterop.cpp
++++ b/src/FrameGen/SourceDLSSGInterop.cpp
+@@ -451,9 +451,9 @@ namespace TheosRenderPipeline::SourceDLSSG
+         return FAILED(hr) ? Check(hr) : S_OK;
+     }
+ 
+-	HRESULT Interop::Drain()
++	HRESULT Interop::Drain(bool a_flushD3D11)
+ 	{
+-		if (context11_) { context11_->Flush(); }
++		if (a_flushD3D11 && context11_) { context11_->Flush(); }
+ 		for (auto& work : work_) {
+ 			if (work.fence12 && work.value) {
+ 				Observe("Drain", static_cast<Work>(&work - work_.data()));
+diff --git a/src/FrameGen/SourceDLSSGInterop.h b/src/FrameGen/SourceDLSSGInterop.h
+index 96ef2de..89993b2 100644
+--- a/src/FrameGen/SourceDLSSGInterop.h
++++ b/src/FrameGen/SourceDLSSGInterop.h
+@@ -89,8 +89,9 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 	class Interop final
+ 	{
+ 	public:
+-		// All methods run on the host render thread. Owners must keep shared
+-		// textures alive through a successful Drain before replacing/releasing.
++		// Each instance has one CPU owner at a time. D3D11 methods stay on the
++		// host render thread; D3D12-only use may be handed to a worker. Keep
++		// shared textures alive through successful retirement before release.
+ 		Interop() = default;
+ 		~Interop();
+ 		Interop(const Interop&) = delete;
+@@ -125,7 +126,8 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		HRESULT Begin(Work a_work, ID3D12GraphicsCommandList** a_list, AllocatorWaitTiming* a_wait = nullptr);
+ 		HRESULT Submit(Work a_work);
+ 		HRESULT Discard(Work a_work); // Close an unsubmitted list; fence/slot values remain unchanged.
+-		HRESULT Drain();
++		// Worker-owned D3D12-only instances must not flush the producer context.
++		HRESULT Drain(bool a_flushD3D11 = true);
+ 		void SetRetirementWaitPolicy(RetirementWaitPolicy a_policy) { waitPolicy_ = a_policy; }
+ 		// Returns and clears the most recent wait that outlasted one slice.
+ 		bool TakeExtendedWait(RetirementWaitDiagnostics& a_wait);
+diff --git a/src/FrameGen/SourceDLSSGNeuralRendering.cpp b/src/FrameGen/SourceDLSSGNeuralRendering.cpp
+index aa76f1c..bc0f707 100644
+--- a/src/FrameGen/SourceDLSSGNeuralRendering.cpp
++++ b/src/FrameGen/SourceDLSSGNeuralRendering.cpp
+@@ -478,7 +478,11 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		// Model rate: decide before preparing anything for the model (NeuralModelRate.h).
+ 		// Missing recordings and cadence-relative stalls break history, including
+ 		// composed motion after a skip. Continuous low-FPS frames do not.
+-		reset |= rateContinuity_.Record(rateClock_(), applicationFrame);
++		const auto rateNow = rateClock_();
++		rateGap_ = rateContinuity_.Record(rateNow, applicationFrame);
++		rateIntervalMs_ = rateTime_ == std::chrono::steady_clock::time_point{} ? 0 : std::chrono::duration<double,std::milli>(rateNow-rateTime_).count();
++		rateTime_ = rateNow;
++		reset |= rateGap_;
+ 		const bool rateChanged = createdThisFrame_ || effectivePasses != rateEffectivePasses_ ||
+ 			!SameModelOutputOptions(options, rateOptions_);
+ 		rateOptions_ = options; rateEffectivePasses_ = effectivePasses;
+diff --git a/src/FrameGen/SourceDLSSGNeuralRendering.h b/src/FrameGen/SourceDLSSGNeuralRendering.h
+index bfa5f79..ed1ba6a 100644
+--- a/src/FrameGen/SourceDLSSGNeuralRendering.h
++++ b/src/FrameGen/SourceDLSSGNeuralRendering.h
+@@ -36,6 +36,8 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		using RateClock = std::chrono::steady_clock::time_point (*)();
+ 		void SetRateClock(RateClock clock) { rateClock_ = clock ? clock : &std::chrono::steady_clock::now; }
+ 		NRModelActivity ModelActivity() const { return modelActivity_; }
++		bool ModelRateGap() const { return rateGap_; }
++		double ModelRateIntervalMs() const { return rateIntervalMs_; }
+ 		void RetireTelemetry();
+ 		NeuralRendering::RuntimeBuild RetainedRuntimeBuild(const std::filesystem::path& request) const
+ 		{
+@@ -197,6 +199,9 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 		int rateEffectivePasses_{};
+ 		NeuralRendering::NeuralFrameContinuity rateContinuity_;
+ 		RateClock rateClock_{ &std::chrono::steady_clock::now };
++		std::chrono::steady_clock::time_point rateTime_{};
++		bool rateGap_{};
++		double rateIntervalMs_{};
+ 		// The previous captured frame's camera jitter and whether it classified objects.
+ 		std::array<float, 2> rateJitter_{};
+ 		bool rateMask_{};
+diff --git a/src/FrameGen/SourceDLSSGSwapChain.cpp b/src/FrameGen/SourceDLSSGSwapChain.cpp
+index 155f3e9..77be5f0 100644
+--- a/src/FrameGen/SourceDLSSGSwapChain.cpp
++++ b/src/FrameGen/SourceDLSSGSwapChain.cpp
+@@ -1,3 +1,7 @@
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++#include "DlssgPascalResearch.h"
++#include "DlssgPascalPresent.h"
++#endif
+ #include "SourceDLSSGSwapChain.h"
+ 
+ #include "SourceDLSSGBackend.h"
+@@ -30,6 +34,9 @@ SwapChain::~SwapChain()
+ 		// A timed-out reader may still own these resources. Retain until exit.
+ 		for (auto& pair : buffers_) { pair.texture11.Detach(); pair.texture12.Detach(); }
+ 		for (auto& resource : nativeBuffers_) { resource.Detach(); }
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        nativePascalStaging_.Detach();
++#endif
+ 		inner4_.Detach(); inner3_.Detach(); inner2_.Detach(); inner1_.Detach(); inner_.Detach();
+ 	}
+ }
+@@ -96,7 +103,7 @@ HRESULT STDMETHODCALLTYPE SwapChain::GetDevice(REFIID a_iid, void** a_device)
+ }
+ 
+ // Times each host Present in three phases so a hitch names its stage.
+-template<class InnerPresent> HRESULT SwapChain::PresentThrough(InnerPresent&& a_present)
++template<class InnerPresent> HRESULT SwapChain::PresentThrough(InnerPresent&& a_present, UINT sync, UINT flags, bool present1)
+ {
+ 	using Clock = std::chrono::steady_clock;
+ 	const auto ms = [](Clock::time_point a, Clock::time_point b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
+@@ -107,6 +114,116 @@ template<class InnerPresent> HRESULT SwapChain::PresentThrough(InnerPresent&& a_
+ 		// chain as INVALID_CALL. Each call advances at most one creation attempt.
+ 		if (backend_.PresenterRecoveryPending()) { return S_OK; }
+ 	}
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++    if (backend_.NativePascalPresenter()) {
++        const auto epoch=DlssgPascal::NativeSceneEpoch();
++        const auto stale=[&] {return epoch!=DlssgPascal::NativeSceneEpoch() || backend_.TransitionBlocked();};
++        // The worker touches only retained scene/UI snapshots. Submit the next
++        // evaluation before collecting it, so pacing cannot idle the producer.
++        const auto prepared=BeginPresent();
++        const auto submitted=Clock::now();
++        auto token=DlssgPascal::NativePairPending()?DlssgPascal::DetachNativeOutput():0;
++        const auto prior=FAILED(prepared)||stale() ? backend_.nativePascalPresent_.Collect(true) : backend_.nativePascalPresent_.MakeRoom();
++        if(!backend_.Check(prior,"Pascal asynchronous pair")) return prior;
++        if(FAILED(prepared)) return prepared;
++        if(prior!=S_OK || stale()) { if(token) DlssgPascal::CancelNativePair(token);token=0; }
++        HRESULT result=S_OK;
++        const auto application=backend_.FrameIndex();
++        if(token) {
++            const auto options=SelectVSync(sync,flags);
++            const auto serialBase=backend_.nativePascalPresentSerial_+1;
++            backend_.nativePascalPresentSerial_+=2;
++            auto native=inner_;auto native1=inner1_;auto native3=inner3_;
++            auto destinations=nativeBuffers_;
++            auto queue=backend_.nativePascalPresentQueue_;auto fence=backend_.nativePascalPresentFence_;
++            struct Feedback {UINT count{};LONGLONG observed{},sync{};HRESULT result{S_FALSE};bool used{};};
++            struct Receipt {double gpuTimeUs{};std::uint64_t lastPresented{};std::array<Feedback,2> feedback;};
++            auto receipt=std::make_shared<Receipt>();
++            DlssgPascal::PacedPresent::Job job;
++            job.ready=[token,receipt] {return DlssgPascal::NativeReady(token,&receipt->gpuTimeUs);};
++            job.valid=[epoch] {return epoch==DlssgPascal::NativeSceneEpoch();};
++            job.sourceTime=[receipt] {return receipt->gpuTimeUs;};
++            job.minimumOutputUs=backend_.frameOutputIntervalUs_;
++            job.pairOutput=[native,native1,native3,destinations,queue,fence,serialBase,options,present1,token,epoch,application,receipt](unsigned output) {
++                const auto index=native3->GetCurrentBackBufferIndex();
++                if(index>=destinations.size()) return E_FAIL;
++                const auto copied=DlssgPascal::CopyNativeOutput(destinations[index].Get(),index,static_cast<unsigned>(destinations.size()),token);
++                if(FAILED(copied)) return copied;
++                if(epoch!=DlssgPascal::NativeSceneEpoch()) return DlssgPascal::NativePresented(S_FALSE,token);
++                LARGE_INTEGER begin{},end{};QueryPerformanceCounter(&begin);
++                const DXGI_PRESENT_PARAMETERS fullFrame{};
++                auto presented=present1 ? (native1?native1->Present1(options.sync,options.flags,&fullFrame):E_NOINTERFACE) :
++                    native->Present(options.sync,options.flags);
++                QueryPerformanceCounter(&end);
++                if(SUCCEEDED(presented)) {
++                    const auto serial=serialBase+output;
++                    const auto signalled=queue->Signal(fence.Get(),serial);
++                    if(FAILED(signalled)) presented=signalled;else receipt->lastPresented=serial;
++                }
++                logger::info("[DLSSG Pascal release] application={} pair=true nativeIndex={} beginQpc={} endQpc={} result={:08X}",
++                    application,index,begin.QuadPart,end.QuadPart,static_cast<unsigned>(presented));
++                auto& feedback=receipt->feedback[output];feedback.used=true;feedback.result=presented;feedback.observed=end.QuadPart;
++                if(SUCCEEDED(presented)) {
++                    native->GetLastPresentCount(&feedback.count);
++                    DXGI_FRAME_STATISTICS stats{};
++                    if(SUCCEEDED(native->GetFrameStatistics(&stats)) && stats.PresentCount==feedback.count) feedback.sync=stats.SyncQPCTime.QuadPart;
++                }
++                return DlssgPascal::NativePresented(presented,token);
++            };
++            job.complete=[this,application,token,options,receipt](const DlssgPascal::PacedPresent::Result& finished) {
++                if(receipt->lastPresented) backend_.nativePascalLastPresent_=receipt->lastPresented;
++                for(const auto& feedback:receipt->feedback) if(feedback.used) {
++                    backend_.ObserveVSync(options,feedback.result);
++                    if(SUCCEEDED(feedback.result)) backend_.RecordPresentationFeedback(feedback.count,feedback.observed,feedback.sync);
++                }
++                if(finished.hr!=S_OK) DlssgPascal::CancelNativePair(token);
++                backend_.Check(finished.hr,"Pascal paced pair completion");
++                logger::info("[DLSSG Pascal pacing] application={} predictedMs={:.3f} holdMs={:.3f} generatedHoldMs={:.3f} result={:08X} latency=unmeasured",
++                    application,finished.targetUs/1000,finished.holdUs/1000,finished.generatedHoldUs/1000,static_cast<unsigned>(finished.hr));
++            };
++            result=backend_.nativePascalPresent_.Submit(std::move(job));
++            if(FAILED(result)) {DlssgPascal::CancelNativePair(token);backend_.Check(result,"Pascal pair worker submission");}
++        } else {
++            backend_.nativePascalGenerated_=false;
++            const auto retired=backend_.nativePascalPresent_.Collect(true);
++            if(!backend_.Check(retired,"Pascal passthrough output retirement")) return retired;
++            const auto index=inner3_->GetCurrentBackBufferIndex();
++            if(index>=nativeBuffers_.size()) return E_FAIL;
++            const auto serial=++backend_.nativePascalCopySerial_;
++            if(!backend_.Check(backend_.queue_->Signal(backend_.nativePascalCopyFence_.Get(),serial),"Pascal staging publication") ||
++                !backend_.Check(backend_.nativePascalPresentQueue_->Wait(backend_.nativePascalCopyFence_.Get(),serial),"Pascal staging wait")) return E_FAIL;
++            auto& interop=backend_.nativePascalOutputInterop_;
++            ID3D12GraphicsCommandList* list{};
++            auto copied=interop.Begin(Work::SwapChain,&list);
++            if(SUCCEEDED(copied)) copied=Interop::RecordCopy(list,nativePascalStaging_.Get(),nativeBuffers_[index].Get());
++            if(SUCCEEDED(copied)) copied=interop.Submit(Work::SwapChain);
++            if(!backend_.Check(copied,"Pascal staged passthrough")) return copied;
++            backend_.PaceNativePascalOutput();
++            LARGE_INTEGER begin{},end{};QueryPerformanceCounter(&begin);
++            result=a_present();QueryPerformanceCounter(&end);
++            if(SUCCEEDED(result)) {
++                const auto presentSerial=++backend_.nativePascalPresentSerial_;
++                const auto signalled=backend_.nativePascalPresentQueue_->Signal(backend_.nativePascalPresentFence_.Get(),presentSerial);
++                if(FAILED(signalled)) result=signalled;
++                else {
++                    backend_.nativePascalLastPresent_=presentSerial;
++                    const auto reused=backend_.queue_->Wait(backend_.nativePascalPresentFence_.Get(),presentSerial);
++                    if(FAILED(reused)) result=reused;
++                }
++            }
++            logger::info("[DLSSG Pascal release] application={} pair=false nativeIndex={} beginQpc={} endQpc={} result={:08X}",
++                application,index,begin.QuadPart,end.QuadPart,static_cast<unsigned>(result));
++            ObservePresentationFeedback(result);
++        }
++        const auto returned=Clock::now();
++        if(result==S_OK) gameIndex_=(gameIndex_+1)%static_cast<UINT>(buffers_.size());
++        result=FinishPresent(result);
++        backend_.ObservePresentTiming(ms(start,submitted),ms(submitted,returned),ms(returned,Clock::now()),
++            std::chrono::duration<double,std::micro>(start.time_since_epoch()).count(),
++            std::chrono::duration<double,std::micro>(submitted.time_since_epoch()).count());
++        return result;
++    }
++#endif
+ 	const auto prepared = BeginPresent();
+ 	if (FAILED(prepared)) { return prepared; }
+ 	const auto submitted = Clock::now();
+@@ -128,7 +245,7 @@ HRESULT STDMETHODCALLTYPE SwapChain::Present(UINT a_syncInterval, UINT a_flags)
+ 		const auto result = inner_->Present(options.sync, options.flags);
+ 		backend_.ObserveVSync(options, result);
+ 		return result;
+-	});
++	}, a_syncInterval, a_flags);
+ }
+ 
+ VSyncSubmission SwapChain::SelectVSync(UINT sync, UINT flags)
+@@ -152,9 +269,29 @@ HRESULT STDMETHODCALLTYPE SwapChain::GetBuffer(UINT a_buffer, REFIID a_iid, void
+ 
+ HRESULT STDMETHODCALLTYPE SwapChain::SetFullscreenState(BOOL a_fullscreen, IDXGIOutput* a_target)
+ {
++    if (const auto retired = RetireNativeOutputs(); FAILED(retired)) return retired;
+ 	return inner_ ? inner_->SetFullscreenState(a_fullscreen, a_target) : E_UNEXPECTED;
+ }
+ 
++HRESULT SwapChain::RetireNativeOutputs()
++{
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++    if (backend_.NativePascalPresenter()) {
++        // DXGI state must not change underneath a worker's captured Present
++        // policy or its retained SDR images. Cancel, collect, then retire GPU
++        // readers before changing the output. Failure retains the owner.
++        DlssgPascal::NativeSceneChanged();
++        const auto result = backend_.nativePascalPresent_.Collect(true);
++        if (!backend_.Check(result, "Pascal output transition")) return result;
++        if (!DlssgPascal::RetireNative()) {
++            backend_.Check(E_FAIL, "Pascal output transition retirement");
++            return E_FAIL;
++        }
++    }
++#endif
++    return S_OK;
++}
++
+ HRESULT STDMETHODCALLTYPE SwapChain::GetFullscreenState(BOOL* a_fullscreen, IDXGIOutput** a_target)
+ {
+ 	return inner_ ? inner_->GetFullscreenState(a_fullscreen, a_target) : E_UNEXPECTED;
+@@ -181,7 +318,7 @@ HRESULT STDMETHODCALLTYPE SwapChain::ResizeBuffers(
+ 	buffers_ = {}; nativeBuffers_ = {};
+ 	const auto gameFormat = a_format == DXGI_FORMAT_UNKNOWN ? gameFormat_ : a_format;
+ 	const auto result = inner_->ResizeBuffers(2, a_width, a_height, backend_.NativeFormat(gameFormat),
+-		(a_flags & ~0x6000u) | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING);
++		(a_flags & ~(0x6000u | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING)) | (backend_.presenterDesc_.Flags & DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING));
+ 	// Old wrapper buffers are already gone. A failed native resize or partial
+ 	// rebuild cannot leave the backend advertised as ready for rendering.
+ 	if (!backend_.Check(result, "native ResizeBuffers")) { return result; }
+@@ -195,6 +332,7 @@ HRESULT STDMETHODCALLTYPE SwapChain::ResizeBuffers(
+ HRESULT STDMETHODCALLTYPE SwapChain::ResizeTarget(const DXGI_MODE_DESC* a_desc)
+ {
+ 	if (!a_desc) { return E_INVALIDARG; }
++    if (const auto retired = RetireNativeOutputs(); FAILED(retired)) return retired;
+ 	auto desc = *a_desc; desc.Format = backend_.NativeFormat(desc.Format);
+ 	return inner_ ? inner_->ResizeTarget(&desc) : E_UNEXPECTED;
+ }
+@@ -245,10 +383,11 @@ HRESULT STDMETHODCALLTYPE SwapChain::Present1(
+ 	return PresentThrough([&] {
+ 		if (!inner1_) { return E_NOINTERFACE; }
+ 		const auto options = SelectVSync(a_syncInterval, a_flags);
+-		const auto result = inner1_->Present1(options.sync, options.flags, a_parameters);
++		const DXGI_PRESENT_PARAMETERS fullFrame{};
++		const auto result = inner1_->Present1(options.sync, options.flags, backend_.NativePascalPresenter() ? &fullFrame : a_parameters);
+ 		backend_.ObserveVSync(options, result);
+ 		return result;
+-	});
++	}, a_syncInterval, a_flags, true);
+ }
+ 
+ BOOL STDMETHODCALLTYPE SwapChain::IsTemporaryMonoSupported()
+@@ -318,7 +457,7 @@ HRESULT STDMETHODCALLTYPE SwapChain::GetMatrixTransform(DXGI_MATRIX_3X2_F* a_mat
+ 
+ UINT STDMETHODCALLTYPE SwapChain::GetCurrentBackBufferIndex()
+ {
+-	return inner3_ ? inner3_->GetCurrentBackBufferIndex() : 0;
++	return backend_.NativePascalPresenter() ? gameIndex_ : inner3_ ? inner3_->GetCurrentBackBufferIndex() : 0;
+ }
+ 
+ HRESULT STDMETHODCALLTYPE SwapChain::CheckColorSpaceSupport(
+@@ -334,6 +473,9 @@ HRESULT STDMETHODCALLTYPE SwapChain::SetColorSpace1(DXGI_COLOR_SPACE_TYPE a_colo
+ 	// state. The producer's buffer remains SDR whatever it requests.
+ 	if (backend_.HDRNative()) { return S_OK; }
+ 	const auto colorSpace = PresentationColorSpace(gameFormat_, a_colorSpace);
++    if (colorSpace != colorSpace_.load(std::memory_order_relaxed)) {
++        if (const auto retired = RetireNativeOutputs(); FAILED(retired)) return retired;
++    }
+ 	const auto result = inner3_ ? inner3_->SetColorSpace1(colorSpace) : E_NOINTERFACE;
+ 	if (SUCCEEDED(result)) { colorSpace_.store(colorSpace, std::memory_order_relaxed); }
+ 	return result;
+@@ -358,7 +500,7 @@ HRESULT STDMETHODCALLTYPE SwapChain::ResizeBuffers1(
+ 	// DLSS-G expands the native count to six, causing DXGI to overread that copy.
+ 	// Supplying a larger caller array cannot repair its internal two-entry copy.
+ 	const auto result = inner_->ResizeBuffers(2, a_width, a_height, backend_.NativeFormat(gameFormat),
+-		(a_flags & ~0x6000u) | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING);
++		(a_flags & ~(0x6000u | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING)) | (backend_.presenterDesc_.Flags & DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING));
+ 	if (!backend_.Check(result, "native ResizeBuffers1")) { return result; }
+ 	backend_.ApplyNativeColorSpace();
+ 	gameFormat_ = gameFormat;
+@@ -379,6 +521,7 @@ HRESULT STDMETHODCALLTYPE SwapChain::SetHDRMetaData(
+ HRESULT SwapChain::RebuildBuffers(bool a_gameFacing)
+ {
+ 	if (!inner3_) { return E_NOINTERFACE; }
++    gameIndex_=0;
+ 	DXGI_SWAP_CHAIN_DESC desc{};
+ 	auto result = inner_->GetDesc(&desc);
+ 	if (FAILED(result)) { return result; }
+@@ -425,7 +568,7 @@ HRESULT SwapChain::StartHDROutput(HRESULT a_presented)
+ 	nativeBuffers_ = {};
+ 	const auto resize = [&] {
+ 		return inner_->ResizeBuffers(2, desc.BufferDesc.Width, desc.BufferDesc.Height, backend_.NativeFormat(gameFormat_),
+-			(desc.Flags & ~0x6000u) | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING);
++			desc.Flags & ~0x6000u);
+ 	};
+ 	backend_.SetHDRNative(true);
+ 	const auto reallocated = resize();
+@@ -443,11 +586,29 @@ HRESULT SwapChain::StartHDROutput(HRESULT a_presented)
+ 
+ HRESULT SwapChain::BeginPresent()
+ {
+-	const auto index = GetCurrentBackBufferIndex();
+-	if (index >= buffers_.size() || !buffers_[index].texture12 || !nativeBuffers_[index]) {
++    const auto index = GetCurrentBackBufferIndex(); // Snapshot the game source once.
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++    if (backend_.NativePascalPresenter()) {
++        if(index>=buffers_.size() || !buffers_[index].texture12 || !nativeBuffers_[0]) return DXGI_ERROR_INVALID_CALL;
++        const auto desc=nativeBuffers_[0]->GetDesc();
++        if(nativePascalStaging_) {
++            const auto old=nativePascalStaging_->GetDesc();
++            if(old.Width!=desc.Width || old.Height!=desc.Height || old.Format!=desc.Format) nativePascalStaging_.Reset();
++        }
++        if(!nativePascalStaging_) {
++            D3D12_HEAP_PROPERTIES heap{};heap.Type=D3D12_HEAP_TYPE_DEFAULT;
++            const auto created=backend_.device12_->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,
++                D3D12_RESOURCE_STATE_COMMON,nullptr,IID_PPV_ARGS(nativePascalStaging_.GetAddressOf()));
++            if(!backend_.Check(created,"Pascal offscreen staging")) return created;
++        }
++        return backend_.BeforePresent(buffers_[index].texture12.Get(),nativePascalStaging_.Get(),colorSpace_.load(std::memory_order_relaxed));
++    }
++#endif
++    const auto nativeIndex = backend_.NativePascalPresenter() && inner3_ ? inner3_->GetCurrentBackBufferIndex() : index;
++	if (index >= buffers_.size() || nativeIndex >= nativeBuffers_.size() || !buffers_[index].texture12 || !nativeBuffers_[nativeIndex]) {
+ 		return DXGI_ERROR_INVALID_CALL;
+ 	}
+-	return backend_.BeforePresent(buffers_[index].texture12.Get(), nativeBuffers_[index].Get(),
++	return backend_.BeforePresent(buffers_[index].texture12.Get(), nativeBuffers_[nativeIndex].Get(),
+ 		colorSpace_.load(std::memory_order_relaxed));
+ }
+ 
+diff --git a/src/FrameGen/SourceDLSSGSwapChain.h b/src/FrameGen/SourceDLSSGSwapChain.h
+index 8d8798b..790fd88 100644
+--- a/src/FrameGen/SourceDLSSGSwapChain.h
++++ b/src/FrameGen/SourceDLSSGSwapChain.h
+@@ -91,6 +91,7 @@ public:
+ 	HRESULT RebuildBuffers(bool a_gameFacing = true);
+ 
+ private:
++    HRESULT RetireNativeOutputs();
+ 	friend class Backend;
+ 	void ReleaseInnerAfterRetirement();
+ 	HRESULT AttachInner(IDXGISwapChain* inner);
+@@ -105,12 +106,16 @@ private:
+ 	bool supportsSwapChain4_{};
+ 	Backend& backend_;
+ 	DXGI_FORMAT gameFormat_;
++    UINT gameIndex_{}; // Research native output rotation is independent of the game.
+ 	std::atomic<DXGI_COLOR_SPACE_TYPE> colorSpace_{ DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709 };
+ 	std::array<SharedTexture, 2> buffers_;
+ 	std::array<Microsoft::WRL::ComPtr<ID3D12Resource>, 2> nativeBuffers_;
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++    Microsoft::WRL::ComPtr<ID3D12Resource> nativePascalStaging_;
++#endif
+ 	HRESULT BeginPresent();
+ 	VSyncSubmission SelectVSync(UINT sync, UINT flags);
+-	template<class InnerPresent> HRESULT PresentThrough(InnerPresent&& a_present);
++	template<class InnerPresent> HRESULT PresentThrough(InnerPresent&& a_present, UINT sync, UINT flags, bool present1 = false);
+ 	HRESULT FinishPresent(HRESULT a_presented);
+ 	HRESULT StartHDROutput(HRESULT a_presented);
+ 	void ObservePresentationFeedback(HRESULT a_presentResult);
+diff --git a/src/FrameGen/SourceNvidiaEvaluation.cpp b/src/FrameGen/SourceNvidiaEvaluation.cpp
+index ac3e3cf..1c28e8e 100644
+--- a/src/FrameGen/SourceNvidiaEvaluation.cpp
++++ b/src/FrameGen/SourceNvidiaEvaluation.cpp
+@@ -13,6 +13,9 @@
+ #include "PerformanceTuning.h"
+ #include "NeuralCombatMode.h"
+ #include "WeatherAppearanceRuntime.h"
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++#include "DlssgPascalResearch.h"
++#endif
+ 
+ struct NvidiaHost::SourceNvidiaEvaluationOperations
+ {
+@@ -272,6 +275,14 @@ bool NvidiaHost::EvaluateSourceNvidiaFrame(bool nativeUIHandoff, bool resetHisto
+     SourceNvidiaEvaluationOperations operations{*this, upscaler, std::move(neuralOptions)};
+     loadingScreenResult_ = S_OK;
+     const auto result = TheosRenderPipeline::SourceNvidiaFrameEvaluator::Evaluate(context_.Get(), frame, operations);
++#if defined(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++    // The diagnostic-only path samples here. Native presentation instead takes
++    // its scene snapshot at BeforePresent, AFTER late NR and current UI writes.
++    auto& researchHost = TheosRenderPipeline::SourceDLSSG::Backend::Get();
++    if (!researchHost.PascalSwitchSupport()) TheosRenderPipeline::DlssgPascal::EvaluateOffscreen(researchHost.Device11(), researchHost.Device12(), researchHost.Queue(),
++        result.upscaled && result.cameraValid ? frame.output : nullptr,
++        frame.depth, frame.motion, operations.constants, frame.reset, frame.renderWidth, frame.renderHeight);
++#endif
+     if (!result.upscaled) {
+         SetRuntimeEnabled(false);
+         const auto& backend = TheosRenderPipeline::SourceDLSSG::Backend::Get();
+diff --git a/src/FrameGen/SteadyPacing.h b/src/FrameGen/SteadyPacing.h
+index 26f6df0..a406ecb 100644
+--- a/src/FrameGen/SteadyPacing.h
++++ b/src/FrameGen/SteadyPacing.h
+@@ -14,6 +14,14 @@ namespace TheosRenderPipeline::SourceDLSSG
+ 
+ namespace TheosRenderPipeline
+ {
++    template<std::size_t N>
++    double RecentMedian(std::array<double, N> values, std::size_t count = N)
++    {
++        if (!count || count > N) return 0;
++        std::sort(values.begin(), values.begin() + count);
++        return (values[(count - 1) / 2] + values[count / 2]) / 2;
++    }
++
+     // Steady frame limit: find the rendered-frame interval the slower frames can
+     // sustain and hold every frame to it, so an alternating cost (a model that
+     // runs every other frame, uneven scenes) becomes an even cadence instead of
+diff --git a/src/FrameGen/XeFGModelBeat.h b/src/FrameGen/XeFGModelBeat.h
+index 0c0759a..c86d513 100644
+--- a/src/FrameGen/XeFGModelBeat.h
++++ b/src/FrameGen/XeFGModelBeat.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "SteadyPacing.h"
+ #include <algorithm>
+ #include <array>
+ #include <cmath>
+@@ -47,12 +48,8 @@ namespace TheosRenderPipeline
+                         nextPair_ = (nextPair_ + 1) % kWarmupPairs;
+                         pairs_ = (std::min)(pairs_ + 1, kWarmupPairs);
+                         if (pairs_ == kWarmupPairs) {
+-                            auto sorted = samples_;
+-                            std::sort(sorted.begin(), sorted.end());
+-                            const double typical = (sorted[7] + sorted[8]) / 2;
+-                            auto phases = phaseDifferences_;
+-                            std::sort(phases.begin(), phases.end());
+-                            phaseDifferenceUs_ = std::abs((phases[7] + phases[8]) / 2);
++                            const double typical = RecentMedian(samples_);
++                            phaseDifferenceUs_ = std::abs(RecentMedian(phaseDifferences_));
+                             if (!targetUs_) {
+                                 if (phaseDifferenceUs_ >= (std::max)(kMinimumPhaseDifferenceUs, typical * kRelativePhaseDifference))
+                                     targetUs_ = typical;
+diff --git a/src/OverlayFrameCapture.cpp b/src/OverlayFrameCapture.cpp
+index 26bdc9d..7259ed2 100644
+--- a/src/OverlayFrameCapture.cpp
++++ b/src/OverlayFrameCapture.cpp
+@@ -166,6 +166,9 @@ OverlayUI::FrameView OverlayUI::CaptureFrameView()
+     view.requestedProvider = backend.RequestedProvider();
+     view.providerStatus = backend.ProviderStatus();
+     view.nvidiaSwitchBlocked = backend.NvidiaSwitchBlocked();
++    view.pascalSwitchSupport = backend.PascalSwitchSupport();
++    view.nativePascalPresenter = backend.NativePascalPresenter();
++    if (const auto* reason = backend.PascalSwitchUnavailable()) view.pascalSwitchUnavailable = reason;
+     view.uiRecomposition = backend.UIRecompositionConfiguration();
+     view.xefg = backend.XeFGState();
+     view.xefgUnlockStatus = backend.XeFGUnlockStatus();
+diff --git a/src/OverlayFrameGenerationPanel.cpp b/src/OverlayFrameGenerationPanel.cpp
+index 56e511b..6e7a9bd 100644
+--- a/src/OverlayFrameGenerationPanel.cpp
++++ b/src/OverlayFrameGenerationPanel.cpp
+@@ -31,6 +31,9 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+         const auto& sourceState = view.session;
+         const bool intel = view.provider == TheosRenderPipeline::FrameGenerationProvider::XeFG;
+         const bool editIntel = settingsDraft.sourceDLSSG.provider == TheosRenderPipeline::FrameGenerationProvider::XeFG;
++        const bool editPascal = !editIntel && view.pascalSwitchSupport;
++        const bool isPascal = view.nativePascalPresenter;
++        const bool nvidiaSelectable = view.nvidiaFrameGeneration && view.pascalSwitchUnavailable.empty();
+         const auto& unlock = view.mfg;
+         // NVIDIA's limits are known only once DLSS-G has run and answered a state
+         // query; before that, leave the list open and let the runtime limit it.
+@@ -41,12 +44,12 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+         const bool intelLimitKnown = editIntel && intel && view.xefg.experimentalMFG &&
+             settingsDraft.sourceDLSSG.xefgTensorCores == view.xefgTensorRequested;
+         // Standard offers Intel's official x2 only; the x3-x6 unlock is in Universal.
+-        const auto usableMaximum = editIntel ? (!view.xefgUnlockAvailable ? 1u : intelLimitKnown ?
++        const auto usableMaximum = editPascal ? 1u : editIntel ? (!view.xefgUnlockAvailable ? 1u : intelLimitKnown ?
+             (std::max)(1u, view.xefg.maxGeneratedFrames) : TheosRenderPipeline::XeFGMaxGeneratedFrames) :
+             !nvidiaReported ? 5u :
+             TheosRenderPipeline::SourceDLSSG::MFGContract::Maximum(
+             unlock.UsesCompatibilityUnlock(), unlock.Ready(), sourceState.state.numFramesToGenerateMax);
+-        const bool supportsDynamic = !editIntel && nvidiaReported && TheosRenderPipeline::SourceDLSSG::MFGContract::Dynamic(
++        const bool supportsDynamic = !editPascal && !editIntel && nvidiaReported && TheosRenderPipeline::SourceDLSSG::MFGContract::Dynamic(
+                                          unlock.UsesCompatibilityUnlock(), unlock.Ready(),
+                                          sourceState.state.bIsDynamicMFGSupported == sl::eTrue) &&
+                                      sourceState.state.numFramesToGenerateMax > 1;
+@@ -58,7 +61,7 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+         // ---- Status: what is running now.
+         const char* intelPath = view.xefg.unlockReady && view.xefg.generatedFrames > 1
+             ? TR("Experimental XeFG MFG") : "Intel XeFG x2";  // not translated: product names
+-        const char* path = intel                       ? intelPath
++        const char* path = isPascal ? TR("Pascal DLSS-G x2 (research)") : intel                       ? intelPath
+                            : unlock.UsesTuringUnlock() ? TR("Turing MFG (experimental)")
+                            : unlock.UsesAmpereUnlock() ? TR("Ampere MFG (experimental)")
+                            : unlock.UsesAdaUnlock()    ? "Ada MFG"  // not translated: product names
+@@ -67,7 +70,7 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+                         frameGenerationRuntimeActive ? UIHealth::kHealthy : UIHealth::kIdle);
+         ImGui::SameLine();
+         ImGui::TextDisabled("| %s", path);
+-        const auto availableMaximum = intel ? view.xefg.maxGeneratedFrames : nvidiaReported ? usableMaximum : 0u;
++        const auto availableMaximum = isPascal ? 1u : intel ? view.xefg.maxGeneratedFrames : nvidiaReported ? usableMaximum : 0u;
+         DrawSettingsValue(TR("Multiplier"), (availableMaximum > 1 ? TRF("x{} of x2 to x{}", activeDisplayMultiplier, availableMaximum + 1)
+                                          : availableMaximum == 1 ? TRF("x{} (x2 only)", activeDisplayMultiplier)
+                                                                  : TRF("x{} | availability waiting", activeDisplayMultiplier)).c_str());
+@@ -79,7 +82,7 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+             if (view.vsyncRequiredOff) ImGui::TextDisabled("%s", TR("Auto: NVIDIA frame generation requires VSync off on this system."));
+             if (view.vsyncFailed) ImGui::TextColored(kOchre, "%s", TR("Last presentation request failed."));
+         }
+-        DrawSettingsValue(TR("Latency"), intel ? "XeLL (Intel)"  // not translated: product names
++        DrawSettingsValue(TR("Latency"), isPascal ? TR("latency/Reflex unmeasured") : intel ? "XeLL (Intel)"  // not translated: product names
+             : std::format("Reflex | {}", TheosRenderPipeline::SourceDLSSG::ReflexModeName(sourceState.reflexSubmitted)).c_str());  // not translated: product names
+         DrawSettingsValue(TR("Output cap"), intel ? (view.xefg.frameLimitUs ?
+             TRF("{:.1f} FPS", 1000000.0 / view.xefg.frameLimitUs).c_str() : TR("Off")) :
+@@ -87,7 +90,7 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+                               ? TRF("{:.1f} FPS", 1000000.0 / sourceState.frameLimitSubmittedUs).c_str()
+                               : TR("Off"));
+         DrawSettingsValue(TR("UI composition"),
+-            intel ? (!view.uiRecomposition ? TR("Interpolated with the scene") : view.xefg.uiTexture ? TR("UI layer + HUD-less") : TR("Extracted from frame"))
++            isPascal ? TR("Current UI on real and generated frames") : intel ? (!view.uiRecomposition ? TR("Interpolated with the scene") : view.xefg.uiTexture ? TR("UI layer + HUD-less") : TR("Extracted from frame"))
+             : !sourceState.uiRecompositionRequested ? TR("Interpolated with the scene")
+             : !frameGenerationRuntimeActive ? TR("Recompose requested")
+             : sourceState.options.enableUserInterfaceRecomposition == sl::eTrue ? TR("Recomposed by DLSS-G")
+@@ -117,7 +120,9 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+                 DrawLabXeFGControls();
+             ImGui::TextDisabled("%s", view.xefgUnlockStatus.c_str());
+         }
+-        if (!view.providerStatus.empty()) { ImGui::TextDisabled("%s", view.providerStatus.c_str()); }
++        if (isPascal) ImGui::TextDisabled("%s", TR("Pascal DLSS-G x2; latency/Reflex unmeasured"));
++        else if (!view.providerStatus.empty()) { ImGui::TextDisabled("%s", view.providerStatus.c_str()); }
++        if (!view.pascalSwitchUnavailable.empty()) ImGui::TextWrapped("%s", TR(view.pascalSwitchUnavailable.c_str()));
+         if (showDeveloperControls)
+             DrawLabGenerationControls(view);
+         if (!intel && unlock.UsesCompatibilityUnlock() && !unlock.Ready())
+@@ -159,25 +164,25 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+                 const float mark = ImGui::CalcTextSize("!").x + style.ItemSpacing.x;
+                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - mark);
+                 int provider = std::clamp(static_cast<int>(draft.provider), 0, 1);
+-                const char* providers[]{"NVIDIA DLSS-G", TR("Intel XeFG (experimental)")};  // not translated: product names
++                const char* providers[]{view.pascalSwitchSupport ? TR("DLSS-G x2 (Pascal research)") : "NVIDIA DLSS-G", TR("Intel XeFG (experimental)")};  // not translated: product names
+                 bool changed = false;
+                 if (ImGui::BeginCombo("##provider", providers[provider]))
+                 {
+                     for (int i = 0; i < 2; ++i)
+                     {
+-                        ImGui::BeginDisabled(i == 0 && !view.nvidiaFrameGeneration);
++                        ImGui::BeginDisabled(i == 0 && !nvidiaSelectable);
+                         if (ImGui::Selectable(providers[i], provider == i) && provider != i)
+                         {
+                             draft.provider = static_cast<TheosRenderPipeline::FrameGenerationProvider>(i);
+                             changed = true;
+                         }
+                         ImGui::EndDisabled();
+-                        if (i == 0 && !view.nvidiaFrameGeneration && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+-                            ImGui::SetTooltip("%s", !view.nvidiaFeatures ? TR("Requires NVIDIA RTX hardware.") : TR("NVIDIA's runtime reports frame generation unavailable on this system."));
++                        if (i == 0 && !nvidiaSelectable && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
++                            ImGui::SetTooltip("%s", !view.pascalSwitchUnavailable.empty() ? TR(view.pascalSwitchUnavailable.c_str()) : !view.nvidiaFeatures ? TR("Requires NVIDIA RTX hardware.") : TR("NVIDIA's runtime reports frame generation unavailable on this system."));
+                     }
+                     ImGui::EndCombo();
+                 }
+-                DrawSettingsHelp(TR("Frame generation provider. NVIDIA DLSS-G requires NVIDIA RTX hardware; XeFG uses "
++                DrawSettingsHelp(view.pascalSwitchSupport ? TR("Apply switches XeFG and Pascal DLSS-G x2 live after a completed world frame. Latency/Reflex is unmeasured.") : TR("Frame generation provider. NVIDIA DLSS-G requires NVIDIA RTX hardware; XeFG uses "
+                                     "XeLL latency reduction. On NVIDIA cards XeFG costs noticeably more GPU time "
+                                     "than DLSS-G; it is meant for other GPUs."));
+                 ImGui::SameLine();
+@@ -193,7 +198,7 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+             // Multiplier: unavailable counts are greyed with the reason.
+             auto& requestedCount = editIntel ? draft.xefg.generatedFrames : request.generatedFrames;
+             const unsigned listedMaximum = editIntel ? TheosRenderPipeline::XeFGMaxGeneratedFrames : 5u;
+-            const auto limitReason = editIntel ? (!view.xefgUnlockAvailable ? std::string(TR("x3 to x6 need the Universal edition."))
++            const auto limitReason = editPascal ? std::string(TR("Pascal research supports x2 only.")) : editIntel ? (!view.xefgUnlockAvailable ? std::string(TR("x3 to x6 need the Universal edition."))
+                                                   : usableMaximum <= 1 ? std::string(TR("x2 only: ")) + view.xefgUnlockStatus
+                                                   : TRF("This XeFG presenter supports up to x{}.", usableMaximum + 1))
+                                    : TRF("This NVIDIA runtime supports up to x{}.", usableMaximum + 1);
+@@ -216,7 +221,7 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+                     requestedCount = static_cast<unsigned>(index + 1);
+                     if (editIntel) { draft.xefg.experimentalMFG = requestedCount > 1; }
+                 }
+-                DrawSettingsHelp(!editIntel && !nvidiaReported ? TR("NVIDIA reports its supported multipliers once DLSS-G is running.")
++                DrawSettingsHelp(editPascal ? TR("Pascal research supports x2 only.") : !editIntel && !nvidiaReported ? TR("NVIDIA reports its supported multipliers once DLSS-G is running.")
+                                  : editIntel ? TR("x2 is Intel's official mode; x3 to x6 are experimental.")
+                                              : TR("Generated frames per rendered frame, plus one."));
+                 ImGui::SameLine();
+@@ -228,7 +233,7 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+                                                     : TR("NVIDIA chooses the multiplier to reach the target FPS."));
+                 return changed;
+             });
+-            SettingRow(TR("Target FPS"), nullptr, false, editIntel || !request.dynamic, [&] {
++            SettingRow(TR("Target FPS"), nullptr, false, editPascal || editIntel || !request.dynamic, [&] {
+                 int target = static_cast<int>(request.dynamicTargetFPS);
+                 ImGui::SetNextItemWidth(Px(64.0f));
+                 // Keep intermediate digits while typing 120; Apply validates.
+@@ -243,7 +248,8 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+             });
+ 
+             // HUD handling: XeFG uses A or B; Lite (C) is NVIDIA's.
+-            SettingRow(TR("HUD"), nullptr, false, false, [&] {
++            SettingRow(TR("HUD"), nullptr, false, editPascal, [&] {
++                if (editPascal) { ImGui::TextDisabled("%s", TR("Current UI on real and generated frames")); return false; }
+                 auto& preset = draft.preset;
+                 int index = preset == SD::DlssgPreset::C ? 2 : preset == SD::DlssgPreset::B ? 1 : 0;
+                 const bool changed = Segmented("hud", index, {
+@@ -256,7 +262,8 @@ void OverlayUI::DrawFrameGenerationPanel(float tabCardHeight, const FrameView& v
+                 if (changed) { preset = index == 2 ? SD::DlssgPreset::C : index == 1 ? SD::DlssgPreset::B : SD::DlssgPreset::A; }
+                 return changed;
+             });
+-            SettingRow(TR("Latency"), nullptr, false, editIntel, [&] {
++            SettingRow(TR("Latency"), nullptr, false, editIntel || editPascal, [&] {
++                if (editPascal) { ImGui::TextDisabled("%s", TR("latency/Reflex unmeasured")); return false; }
+                 if (editIntel)
+                 {
+                     int none = -1;
+diff --git a/src/OverlayFrameView.h b/src/OverlayFrameView.h
+index 5d57b2f..c9de250 100644
+--- a/src/OverlayFrameView.h
++++ b/src/OverlayFrameView.h
+@@ -75,6 +75,8 @@ struct OverlayUI::FrameView
+     TheosRenderPipeline::FrameGenerationProvider provider{}, requestedProvider{};
+     std::string providerStatus;
+     bool nvidiaSwitchBlocked{};
++    bool pascalSwitchSupport{}, nativePascalPresenter{};
++    std::string pascalSwitchUnavailable;
+     bool uiRecomposition{};
+     TheosRenderPipeline::XeFGSnapshot xefg{};
+     std::string xefgUnlockStatus;
+diff --git a/src/RendererSettingsController.cpp b/src/RendererSettingsController.cpp
+index 5b3bed4..bcfe5d2 100644
+--- a/src/RendererSettingsController.cpp
++++ b/src/RendererSettingsController.cpp
+@@ -54,6 +54,8 @@ RendererSettingsDraft RendererSettingsController::Capture([[maybe_unused]] bool
+         // Present the session choice without changing the loaded/saved defaults.
+         settingsDraft.sourceDLSSG.provider = NormalizeProviderRequest(settingsDraft.sourceDLSSG.provider, false);
+     }
++    if (host_.StartupConfigured() && SourceDLSSG::Backend::Get().PascalSwitchSupport())
++        settingsDraft.sourceDLSSG.provider = SourceDLSSG::Backend::Get().RequestedProvider();
+     settingsDraft.appearance = Appearance::Runtime::Get().Configuration();
+     // An NR request whose runtime is missing stays as saved: the switch can still
+     // turn it off, its other rows are locked, validation keeps the unchanged
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1d4b9e3..bde7754 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -45,6 +45,15 @@ if(TRP_ENABLE_PASCAL_RESEARCH)
+ endif()
+ option(TRP_ENABLE_NEURAL_RENDERING "Include Neural Rendering integration and controls" ON)
+ option(TRP_ENABLE_OPTIONAL_FEATURES "Include optional Ada/Ampere/Turing MFG compatibility" ON)
++option(TRP_ENABLE_DLSSG_PASCAL_RESEARCH "Build the opt-in Pascal DLSS-G research experiment" OFF)
++if(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++    if(NOT TRP_ENABLE_OPTIONAL_FEATURES OR NOT TRP_ENABLE_NEURAL_RENDERING)
++        message(FATAL_ERROR "Pascal DLSS-G research requires Universal with NR host services; Standard is refused")
++    endif()
++    target_compile_definitions(TheosRenderPipeline PRIVATE TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++    target_sources(TheosRenderPipeline PRIVATE src/FrameGen/DlssgPascalResearch.cpp src/FrameGen/DlssgPascalCompose.cpp)
++    target_link_libraries(TheosRenderPipeline PRIVATE gdi32)
++endif()
+ option(TRP_BUILD_XEFG_TENSOR_HELPER "Build the optional XeFG helper from separately supplied dependencies" OFF)
+ if(TRP_BUILD_XEFG_TENSOR_HELPER)
+     if(NOT TRP_ENABLE_OPTIONAL_FEATURES)
+@@ -422,6 +431,38 @@ if(TRP_BUILD_COMPATIBILITY_TESTS)
+     target_include_directories(TRPDLSSQualityTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src"
+         "${TRP_NGX_SDK_DIR}/include" "${TRP_STREAMLINE_INCLUDE_DIR}")
+     add_test(NAME DLSSQuality COMMAND TRPDLSSQualityTests)
++    add_executable(TRPDlssgPascalCandidateTests tests/DlssgPascalCandidateTests.cpp)
++    target_compile_features(TRPDlssgPascalCandidateTests PRIVATE cxx_std_23)
++    target_compile_definitions(TRPDlssgPascalCandidateTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
++    target_include_directories(TRPDlssgPascalCandidateTests PRIVATE src)
++    target_link_libraries(TRPDlssgPascalCandidateTests PRIVATE bcrypt)
++    add_test(NAME DlssgPascalCandidates COMMAND TRPDlssgPascalCandidateTests)
++    add_library(TRPNgxHookOne SHARED tests/NgxHookProvider.cpp)
++    add_library(TRPNgxHookTwo SHARED tests/NgxHookProvider.cpp)
++    set_target_properties(TRPNgxHookOne PROPERTIES OUTPUT_NAME NgxHookOne)
++    set_target_properties(TRPNgxHookTwo PROPERTIES OUTPUT_NAME NgxHookTwo)
++    add_executable(TRPDlssgPascalTests tests/DlssgPascalTests.cpp src/FrameGen/NgxModulePathHook.cpp)
++    target_compile_features(TRPDlssgPascalTests PRIVATE cxx_std_23)
++    target_compile_definitions(TRPDlssgPascalTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
++    target_include_directories(TRPDlssgPascalTests PRIVATE src "${TRP_NGX_SDK_DIR}/include")
++    add_dependencies(TRPDlssgPascalTests TRPNgxHookOne TRPNgxHookTwo)
++    add_test(NAME DlssgPascalContracts COMMAND TRPDlssgPascalTests $<TARGET_FILE:TRPNgxHookOne> $<TARGET_FILE:TRPNgxHookTwo>)
++    add_executable(TRPDlssgPascalPacingTests tests/DlssgPascalPacingTests.cpp)
++    target_compile_features(TRPDlssgPascalPacingTests PRIVATE cxx_std_23)
++    target_compile_definitions(TRPDlssgPascalPacingTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
++    target_include_directories(TRPDlssgPascalPacingTests PRIVATE src)
++    add_test(NAME DlssgPascalPacing COMMAND TRPDlssgPascalPacingTests)
++    if(TRP_ENABLE_DLSSG_PASCAL_RESEARCH)
++        add_executable(TRPDlssgPascalComposeTests tests/DlssgPascalComposeTests.cpp src/FrameGen/DlssgPascalCompose.cpp)
++        target_compile_features(TRPDlssgPascalComposeTests PRIVATE cxx_std_23)
++        target_compile_definitions(TRPDlssgPascalComposeTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
++        target_include_directories(TRPDlssgPascalComposeTests PRIVATE src)
++        target_link_libraries(TRPDlssgPascalComposeTests PRIVATE d3d12 dxgi d3dcompiler)
++        add_test(NAME DlssgPascalCompose COMMAND TRPDlssgPascalComposeTests)
++        set_tests_properties(DlssgPascalCompose PROPERTIES TIMEOUT 60)
++    endif()
++
++
+     add_executable(TRPNeuralObjectCaptureTests tests/NeuralObjectCaptureTests.cpp src/FrameGen/NeuralObjectCapture.cpp)
+     target_compile_features(TRPNeuralObjectCaptureTests PRIVATE cxx_std_23)
+     target_compile_definitions(TRPNeuralObjectCaptureTests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+diff --git a/cmake/BaselineSources.cmake b/cmake/BaselineSources.cmake
+index c38d4a8..5666999 100644
+--- a/cmake/BaselineSources.cmake
++++ b/cmake/BaselineSources.cmake
+@@ -247,7 +247,7 @@ set(ARP_NEURAL_SOURCES
+     src/FrameGen/NeuralAdmission.cpp
+     src/FrameGen/NeuralRenderingFeatureSession.cpp
+     src/FrameGen/NeuralLaunchHook.cpp
+-    src/FrameGen/NeuralRenderingModulePathHook.cpp
++    src/FrameGen/NgxModulePathHook.cpp
+     src/FrameGen/NeuralRenderingRuntimeIdentity.cpp
+     src/FrameGen/NeuralObjectBlend.cpp
+     src/FrameGen/NeuralObjectControl.cpp
+diff --git a/tests/nr-peripheral/CMakeLists.txt b/tests/nr-peripheral/CMakeLists.txt
+index 9e9bd20..7404a65 100644
+--- a/tests/nr-peripheral/CMakeLists.txt
++++ b/tests/nr-peripheral/CMakeLists.txt
+@@ -69,7 +69,7 @@ if(TRP_NR_VENDOR_BENCHMARK)
+         ../../src/FrameGen/SourceDLSSGInterop.cpp ../../src/FrameGen/D3D12StageTimer.cpp
+         ../../src/FrameGen/NeuralLaunchHook.cpp
+         ../../src/FrameGen/NeuralRenderingFeatureSession.cpp
+-        ../../src/FrameGen/NeuralRenderingModulePathHook.cpp
++        ../../src/FrameGen/NgxModulePathHook.cpp
+         ../../src/FrameGen/NeuralAdmission.cpp
+         ../../src/FrameGen/NeuralRenderingRuntimeIdentity.cpp ${nr_ada_sources})
+     target_compile_features(TRPNeuralPeripheralBenchmark PRIVATE cxx_std_23)
+@@ -88,7 +88,7 @@ if(TRP_NR_VENDOR_BENCHMARK)
+         ../../src/FrameGen/SourceDLSSGInterop.cpp ../../src/FrameGen/D3D12StageTimer.cpp
+         ../../src/FrameGen/NeuralLaunchHook.cpp
+         ../../src/FrameGen/NeuralRenderingFeatureSession.cpp
+-        ../../src/FrameGen/NeuralRenderingModulePathHook.cpp
++        ../../src/FrameGen/NgxModulePathHook.cpp
+         ../../src/FrameGen/NeuralAdmission.cpp
+         ../../src/FrameGen/NeuralRenderingRuntimeIdentity.cpp ${nr_ada_sources})
+     target_compile_features(TRPNeuralHDRRangeProbe PRIVATE cxx_std_23)
+@@ -102,7 +102,7 @@ if(TRP_NR_VENDOR_BENCHMARK)
+         ../../src/FrameGen/NeuralObjectBlend.cpp ../../src/FrameGen/NeuralObjectControl.cpp
+         ../../src/FrameGen/SourceDLSSGInterop.cpp ../../src/FrameGen/D3D12StageTimer.cpp
+         ../../src/FrameGen/NeuralLaunchHook.cpp
+-        ../../src/FrameGen/NeuralRenderingFeatureSession.cpp ../../src/FrameGen/NeuralRenderingModulePathHook.cpp
++        ../../src/FrameGen/NeuralRenderingFeatureSession.cpp ../../src/FrameGen/NgxModulePathHook.cpp
+         ../../src/FrameGen/NeuralAdmission.cpp
+         ../../src/FrameGen/NeuralRenderingRuntimeIdentity.cpp ${nr_ada_sources})
+     target_compile_features(TRPNeuralObjectVendorProbe PRIVATE cxx_std_23)
