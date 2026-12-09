@@ -7,21 +7,27 @@ host integration for a research build of TRP Universal. c10 is the original
 x2 experiment. The c15 evaluator can generate one, two or three intermediate
 frames per rendered frame (x2, x3, x4).
 
-Player-facing research builds are available only through TRP. Compatibility
-packs are distributed on Nexus, never on GitHub. This repository has no
-standalone game injector, DLSS Super Resolution or DLAA implementation.
+No Pascal DLSS-G build or compatibility pack has been published. The research
+ports are not part of any TRP release. Any future player build will come
+through TRP, with packs distributed only on Nexus, never on GitHub.
+This repository has no standalone game injector, DLSS Super Resolution or
+DLAA implementation.
 Neural Rendering (NR) on Pascal is a separate component, `theosw/dlssnr-pascal`.
 
 ## Measured scope
 
-**GTX 1070 Ti only, Pascal R580 driver 582.78 or newer on that branch,
-8-bit SDR.** The c15 test instance used 1920×1080 and 2560×1440. x3 at
+**Measured only on a GTX 1070 Ti in 8-bit SDR.** The host requires driver
+582.78 or newer, CUDA driver API 12.9 or newer, and hardware-accelerated GPU
+scheduling (HAGS). The c15 test instance used 1920×1080 and 2560×1440. x3 at
 1440p was tested off-screen and remains unqualified in game. Input latency,
 Reflex and physical panel cadence are unmeasured. VSync off can tear.
 
-On the 0.7.6 research port, **96/96 off-screen images matched the c15
-reference byte-for-byte** across both sizes and all three multipliers.
-Mean GPU time per rendered frame was within 1.1% of stage 1 in every case.
+On the 0.7.6 research port, **96/96 off-screen images matched c15’s own
+earlier GTX 1070 Ti output byte-for-byte** across both sizes and all three
+multipliers. Mean GPU time per rendered frame was within 1.1% of stage 1
+in every case. Against native RTX 4080 SUPER reference images on the same
+fixture, RGB PSNR was 72.09–75.53 dB per generated index. The worst RGB
+channel error was 49/255 and alpha matched exactly.
 
 The two 0.7.6 x4 repeats used the same save, 144 Hz SDR and early NR. Each
 provider ran one scored window of about 51 seconds per setting. Base FPS
@@ -33,7 +39,7 @@ PresentMon display events.
 | 1080p, VSync on | 18.16 | 13.71 | 20.89 | 27.80 |
 | 1440p, VSync off | 11.31 | 8.46 | 44.32 | 45.73 |
 
-Only three of ten settings passed the earlier **stage 2** comparison. These
+Only three of ten settings met the **assumed stage 2 thresholds**. These
 four rows show the passing settings and the 1440p VSync-on throughput failure.
 All ten settings and their acceptance criteria are in the [measurement record](research/EVIDENCE.md).
 
@@ -45,8 +51,14 @@ All ten settings and their acceptance criteria are in the [measurement record](r
 | 1440p x4 | Off | 11.32 / 8.71 | 44.27 / 45.53 | Pass |
 
 During a **601-second 1080p x4 soak** on 0.7.6 with VSync and early NR on,
-card VRAM stayed between 3,634 and 3,662 MiB on the same save. An older x2
-test showed memory growth across cell loads, which remains unexplained.
+card VRAM stayed between 3,634 and 3,662 MiB on the same save without cell changes.
+
+Stage 2’s 20-minute c15 x3 and x4 soaks included cell changes and reloads.
+At x4, median whole-card usage rose from 4,135 to 5,192 MiB between the first
+and last Riverwood visits. The process-local DXGI medians rose from 2,693 to
+2,931 MiB. The x3 run showed comparable whole-card growth. The cause remains
+unexplained, as it did in an earlier x2 test. [Stage 2 measurements and source](research/EVIDENCE.md#stage-2-memory-during-cell-changes)
+
 An earlier x2 build also had an unexplained flashing report in LoreRim.
 Short 0.7.6 test-instance captures at x2/x3/x4 did not reproduce it. It has
 yet to be rechecked in LoreRim.

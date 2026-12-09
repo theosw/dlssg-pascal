@@ -1,8 +1,10 @@
 # Per-file provenance
 
 TRP-076 in the table means TRP 0.7.6 research revision
-`711d5eeea41884eae27a2b74f7456171f4609522`. The current patch and two
-older references are described in the [integration guide](integration/README.md).
+`711d5eeea41884eae27a2b74f7456171f4609522`. The research heads and lab
+base are unpublished local commits. The [0.7.6 patch](integration/trp-076.patch)
+contains the current port. The [integration guide](integration/README.md)
+identifies the public release bases and the two older patches.
 
 The component began as an extraction of Theo's TRP-authored Pascal FG research, based on lab
 head `94bc35d071b3028711a13502883bc1746874e25d`; original research head is

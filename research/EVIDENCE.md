@@ -2,13 +2,15 @@
 
 The GPU and game results below come from the original experiments. The
 component can reproduce and check the packs on CPU. The host revisions are
-listed in the [integration guide](../integration/README.md).
+unpublished local TRP research commits. Their reference patches are included
+in the [integration guide](../integration/README.md).
 
 ## TRP 0.7.6 · c15
 
 Measured on one GTX 1070 Ti with the 0.7.6 research host at `711d5ee`,
 8-bit SDR. Across 1080p and 1440p at x2/x3/x4, **96/96** warmed off-screen
-images were byte-identical to the c15 references after decoding to RGBA.
+images matched c15’s own earlier GTX 1070 Ti output byte-for-byte after
+decoding to RGBA. This measures repeatability across the host port.
 Eight base frames contributed respectively 8, 16 and 24 images per mode
 at each size. A separate x2 → x3 → x4 → x2 sequence matched all 56
 expected images.
@@ -38,29 +40,29 @@ Base FPS counts rendered frames.
 | 1080p | On | 18.16 | 13.71 | 20.89 | 27.80 |
 | 1440p | Off | 11.31 | 8.46 | 44.32 | 45.73 |
 
-Both settings passed the stage 2 criteria. In a separate 601.10-second
+Both settings met the assumed stage 2 thresholds. In a separate 601.10-second
 1080p x4 same-save soak with early NR and VSync on, the presenter recorded
 11,033 complete interior groups, zero incomplete interior groups and no
 GPU failure. The 285 card VRAM samples stayed within 3,634–3,662 MiB.
 First- and last-minute medians were 3,662 and 3,634 MiB. PresentMon reported
 139 overflowed events during the soak, so displayed order and p99 come from
-the shorter A/B windows. The older cell-load memory result below remains open.
+the shorter A/B windows. This 0.7.6 window contained no cell changes.
 
 An earlier x2 build produced an unexplained flashing report in LoreRim.
 The 0.7.6 test-instance captures showed no scene-wide flash across 90
 desktop updates sampled per multiplier. LoreRim itself has yet to be rechecked.
 Input latency, Reflex, active VRR, physical display cadence and other cards
 remain unmeasured. VSync off may tear. The experimental path requires
-Pascal R580 driver 582.78 or newer in that branch and 8-bit SDR. x3 at
-1440p remains unqualified in game.
+driver 582.78 or newer, CUDA driver API 12.9 or newer, HAGS enabled and
+8-bit SDR output. x3 at 1440p remains unqualified in game.
 
 ### Earlier stage 2 comparison
 
 Earlier research host based on TRP 0.7.1, same save within each pair,
 XeSS Quality, uncapped, 143.979 Hz non-VRR. Early NR and VSync were varied.
-The acceptance criteria were at most 5% base-FPS loss versus XeFG Even,
-display p99 no higher than XeFG, and complete displayed output in the
-expected order. Negative loss means Pascal rendered more base frames.
+Under the assumed stage 2 thresholds, a pass required at most 5% base-FPS
+loss versus XeFG Even, display p99 no higher than XeFG, and complete
+displayed output in the expected order. Negative loss means Pascal rendered more base frames.
 Display intervals below are **mean / p95 / p99** in milliseconds.
 
 | Output | NR | VSync | Pascal base FPS | XeFG Even base FPS | Pascal loss (%) | Pascal display (ms) | XeFG display (ms) | Result |
@@ -80,10 +82,23 @@ At 1440p x4 with NR and VSync on, the base rate of 11.28 against 12.49
 missed the throughput threshold despite the lower display p99. The 0.7.6
 A/B repeated only the two x4 settings in the table above.
 
-| Original measurement record | SHA-256 |
+### Stage 2 memory during cell changes
+
+The stage 2 c15 soaks at 1080p with early NR and VSync on lasted 1,201.15 s
+at x3 and 1,201.91 s at x4. Both included travel between cells and reloading.
+The archived `REPORT-stage2.md` compares visits to the same cell. It uses
+`nvidia-smi` samples for whole-card usage and the renderer’s DXGI telemetry
+for process-local usage. Each visit’s median excludes its first five seconds.
+
+From the first to the last Riverwood visit at x4, the whole-card median rose
+from **4,135 to 5,192 MiB** and the process-local median from **2,693 to
+2,931 MiB**. The report describes comparable travel-related whole-card
+growth at x3. These counters did not identify the cause or allocation owner.
+
+| Historical measurement record (external archive) | SHA-256 |
 | --- | --- |
-| Stage 2 comparison | `3a85b64d518108f8a9be03ee2a22ba23345d571d9f8bd0266f7468c91e814941` |
-| 0.7.6 parity, A/B and soak | `ead06a17b8e539c74abf45bae9d5595af05a7a9496e2d8fd4a5758955cc34121` |
+| `REPORT-stage2.md` (A/B and travel soaks) | `3a85b64d518108f8a9be03ee2a22ba23345d571d9f8bd0266f7468c91e814941` |
+| `REPORT-076.md` (0.7.6 parity, A/B and same-save soak) | `ead06a17b8e539c74abf45bae9d5595af05a7a9496e2d8fd4a5758955cc34121` |
 
 ## c15 offline MFG
 
@@ -93,8 +108,13 @@ On the GTX 1070 Ti, the sustained c15 Evaluate GPU interval averaged
 The 1440p x2/x3/x4 means were 10.962 / 16.359 / 21.850 ms/base.
 The test scored bases 4–11 of the sixth twelve-base SDR sequence,
 including every generated index. All 96 scored images and four network
-endpoints matched c14 and c10 byte-for-byte. Input latency, display timing
-and behavior on other GPUs remain unmeasured by this experiment.
+endpoints matched c14 and c10 byte-for-byte. The archived image comparison
+against the native RTX 4080 SUPER reference measured 72.09–75.53 dB RGB PSNR
+per generated index. The worst RGB error was 49/255 (1440p x3, index 2).
+Alpha matched exactly. Input latency and display timing were outside this test.
+
+The hashes below identify the historical archive files. This repository’s
+scoreboard and research brief are edited excerpts of those records.
 
 | Historical hill-climb record | SHA-256 |
 | --- | --- |
@@ -135,7 +155,7 @@ steady-state slot exhaustion were logged. Whole-board memory finished about
 and DXGI domains did not establish an allocation owner, and the result is not
 a demonstrated TRP-owned leak. Cell-load memory behavior remains unresolved.
 
-Round 12 (2026-11-04, original research head 9bf12d5): the same GTX 1070 Ti,
+Round 12 (2026-11-04, local x2 research commit `9bf12d5`) used the same GTX 1070 Ti,
 582.78, 1080p SDR, XeSS Quality 1130x636, early alternating one-pass NR, x2,
 VSync On and uncapped. Fourteen provider switches/reload completed in 421.427 s,
 with zero renderer/GPU failures or slot exhaustion and one NGX feature create.
@@ -150,8 +170,6 @@ These hashes identify the original measurement records. Paths in this table are 
 
 | Record | SHA-256 |
 | --- | --- |
-| `BEST.md` | `dbab015d72005b5d38fa503a80ec3c0c9dda2b48cb97af88d485e8b381ec72aa` |
-| `HILLCLIMB.md` | `4768aa11846fedf8bc8f8d8923e110bb8845149601950f2b8e172b1ab94f8666` |
 | `lanes/integration/round7/REPORT.md` | `980cf55c8557bf3162dd0eac445f0d7dbe7ce3545afc28a243ad157165c86267` |
 | `lanes/integration/round9/REPORT.md` | `6b8047b440900ebc40a977eaf16b78ae2d025ae888943f5224a2cf88d30b5d15` |
 | `lanes/integration/round12/REPORT.md` | `60af3e179a218ce54abc4f1c1e2230c256a63afd5bf62c69b2ea016044c33033` |

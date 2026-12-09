@@ -19,6 +19,7 @@ and, for the named temporal profile, `e13a9841733b0ae43b7215e8c51fe0eb3897816f`.
 The evaluator references the host's midpoint and executable-matching helpers.
 This component stores a numeric recipe over freshly extracted program 46.
 The upstream MIT grant applies to the helper contribution. See the
+[upstream project](https://github.com/dashdogy/RTX40MFG-Unlock) and
 [retained MIT notice](licenses/RTX40MFG-MIT.txt).
 
 The optional dispatch discovery tool takes a separately supplied

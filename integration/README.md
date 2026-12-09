@@ -4,9 +4,12 @@
 
 [trp-076.patch](trp-076.patch) contains the Pascal research port from TRP
 0.7.6 base `a02b568dc57b70a2dc3723f7788d820d9baac888` to research revision
-`711d5eeea41884eae27a2b74f7456171f4609522`. The sole omitted file is
-`tools/dlssg-pascal/README.md`, which contains workstation-specific build
-and staging examples. The patch reproduces the other 43 changed files,
+`711d5eeea41884eae27a2b74f7456171f4609522`.
+The research heads and the lab base are unpublished local TRP commits.
+Use the included patches. The 0.7.6 and 0.7.1 bases are public TRP releases.
+
+The sole omitted file is `tools/dlssg-pascal/README.md`, which contains
+workstation-specific build and staging examples. The patch reproduces the other 43 changed files,
 including the renderer wiring, Chinese UI strings, tests, validation probe,
 translator and production descriptors.
 
@@ -28,8 +31,9 @@ TRP builds the full evaluator, presenter and settings UI.
 
 ### Ownership and output
 
-- TRP qualifies the actual rendering adapter, physical sm_61, CUDA/NVAPI,
-  R580 driver, HAGS, provider identity and pack. It keeps the Pascal module
+- TRP qualifies the actual rendering adapter, physical sm_61, working CUDA/NVAPI,
+  driver 582.78 or newer, CUDA driver API 12.9 or newer, HAGS enabled,
+  provider identity and pack. It keeps the Pascal module
   hook scoped to the research evaluator. Neural Rendering uses its own hook.
   The evaluator also uses TRP's shared research NGX parameter map and the
   temporal helper supplied by the host's dlssg-turing component.

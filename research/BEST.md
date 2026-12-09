@@ -20,7 +20,10 @@ utility kernels. Lane paths in the tables identify historical measurements.
 | **c9** = c8 with DL1 round 3 Winograd (programs 16,21,25,26) - `combined/c9`, rules `combined/c9-rules.json` (82; all production launches matched) | 2.734 + 2.956 = **5.690** (results/c9-1080) | 4.561 + 5.185 = **9.746** (results/c9-1440) | PASS both; DL1 67.56 / 70.52 dB, DL2 42.17 / 41.75 dB | c8 + lanes/dl1/round3/best |
 | **c10** = c9 with DL2 round 3 (programs 5,6,7,9; horizontal Winograd F(4,3) on 6/9) - `combined/c10`, rules `combined/c10-rules.json` (84; all production launches matched) | 2.690 + 2.730 = **5.420** (results/c10-1080) | 4.492 + 4.897 = **9.389** (results/c10-1440) | PASS both; DL1 67.56 / 70.52 dB, DL2 42.08 / 41.96 dB | c9 + lanes/dl2/round3/best/pack |
 
-## Complete generated frame (integration lane, research/dlssg-pascal 157a0214, lanes/integration/REPORT.md)
+## Complete generated frame · x2 integration measurements
+
+The measurements used unpublished local TRP research commit `157a0214`.
+The later x2 rebase is documented in the [lab integration patch](../integration/trp-lab.patch).
 
 | Candidate | 1080p whole Evaluate (ms) | 1440p (ms) | How |
 |---|---|---|---|
@@ -41,7 +44,7 @@ Utilities (instrumented sums): 2.10 ms at 1080p, 3.35 ms at 1440p. Top at 1080p:
 46 EstimateIntermMvecsScatter 0.22 | 52 DL1Net_Input 0.18 | 63 OutputPushFine 0.13 | 56 Prev2CurrUnpackPull 0.11 | 47 EstimatePrev2CurrScatter 0.10.
 No optical-flow-engine blocker: creation, 12 evaluations and retirement completed on Pascal.
 
-Floors (derived, KERNELS.md): matrix FP32 1.88-2.07 ms at 1080p, 3.34-3.67 ms at 1440p.
+The derived FP32 matrix-work floor was 1.88–2.07 ms at 1080p and 3.34–3.67 ms at 1440p.
 Projection (assumed, NR efficiency): native networks 4.6-5.5 ms at 1080p; whole FG 5-8 ms.
 
 c0 per-program dispatch sums at 1080p (results/c0-1080-warm/per-program.csv), largest first:
@@ -56,16 +59,12 @@ c0 per-program dispatch sums at 1080p (results/c0-1080-warm/per-program.csv), la
 - The DL2 ceilings stay; c0 byte-identity is not required for DL2.
 - Fresh c0 re-measure: 1080p 5.892 + 5.976 = 11.868 ms; 1440p 9.748 + 10.569 = 20.317 ms.
 
-## Lanes
-- done: k21 (Astra xhigh): program 21 v16, 0.988 ms at 1080p / 1.709 at 1440p (2.29x).
-- done: harness (Astra xhigh), REPORT in lanes/harness; tolerances in tools/tolerances.json.
-- done: dl2err (Astra xhigh): no defect; tolerances unchanged.
-- done: dl2b0 r1, dl2b1 r1 (both byte-identical to c0).
-- done: dl1conv r1 (byte-identical).
-- done: dl2b0 round2 (FP32 accumulation; DL2 4.614 over r1).
-- done: frame (full-frame loop, NVIDIA frame references, utilities 46/60).
-- done: dl1 round2 (DL1 3.022 at 1080p).
-- done: dl2b1 round2 (DL2 4.344 over c0 programs).
-- done: dl1 round3 (Winograd 16/21/25/26), dl2 round3 (5/6/7/9).
-- running: integration round 5 (Astra xhigh, presenter), nrpixels check (Sol high).
-- started 2026-11-03 after c1: dl1conv (Astra xhigh), dl2b0 (Astra xhigh), dl2b1 (Astra xhigh).
+## Kernel and integration experiments · 2026-11-03 snapshot
+
+- Program 21 v16 (k21) measured 0.988 ms at 1080p and 1.709 ms at 1440p (2.29× speedup).
+- The harness established [tensor tolerances](../tools/tolerances.json). The DL2 precision investigation retained those tolerances.
+- The first DL1 convolution and DL2 block 0/1 experiments reproduced their baseline outputs byte-for-byte.
+- DL2 block 0 round 2 used FP32 accumulation. DL2 measured 4.614 ms with the other round 1 programs. DL2 block 1 round 2 measured 4.344 ms with the other c0 programs.
+- The frame harness measured whole-frame output against NVIDIA reference images and exercised utility programs 46 and 60.
+- DL1 round 2 measured 3.022 ms at 1080p. Round 3 used Winograd for DL1 programs 16/21/25/26 and updated DL2 programs 5/6/7/9.
+- Integration work in this period covered the round 5 presenter and the NR pixel check.
