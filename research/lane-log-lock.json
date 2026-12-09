@@ -1,0 +1,42 @@
+[
+  {
+    "lane": "k21",
+    "log_sha256": "cb65b2b237a70c43b433b38b3a59ed830900deccbd3685d47bc3a8439ecb4980"
+  },
+  {
+    "lane": "dl1conv",
+    "log_sha256": "e6dfc0d0a53e6d73b9df571203ba58991f8e1d6beed171242be082b1beadc27a"
+  },
+  {
+    "lane": "dl1/round2",
+    "log_sha256": "e4bd1d30aced9a6dad200589d4e1be8e587c48906b0f78aa0798c2449164e1a0"
+  },
+  {
+    "lane": "dl1/round3",
+    "log_sha256": "de5f5b7a3ec835c39a66d02e9e7e9262fd8ac06243178f68f5b042f48e9d003a"
+  },
+  {
+    "lane": "dl2b0",
+    "log_sha256": "7fcd3b3672140a8c1a997889093c516b81061c30c8460d7575eaee5d3f7bbaa0"
+  },
+  {
+    "lane": "dl2b0/round2",
+    "log_sha256": "ad32352e6a16225d36c45b5ed38e4ee344fe7aac58ff4f621dd507a51b66fa7a"
+  },
+  {
+    "lane": "dl2b1",
+    "log_sha256": "b42eeaee4f09528018e4baa7b4f42c6e68be386db2c913e4a84aa74120ef1564"
+  },
+  {
+    "lane": "dl2b1/round2",
+    "log_sha256": "dcdd0ac40509c21ae6a312b9e54cc87740b99a8d3087b6a9b62577d0dea56881"
+  },
+  {
+    "lane": "dl2/round3",
+    "log_sha256": "97bd095a9bf96ef0e11ab4cd700fef78ba7646526f353351885c5bce43ecde69"
+  },
+  {
+    "lane": "frame",
+    "log_sha256": "a56bce4c1f3da5d29580aa1bfac2c44891a575aa738055af3adbc7d7ef094e4e"
+  }
+]
