@@ -1,0 +1,192 @@
+{
+  "base_sha256": "5038d335a9bf10eb2c4cacb758fa3f805925f48fac44728ddd57882690819dfd",
+  "result_sha256": "825ef8b9755e3efd38caa69d58a0f57ded18649c304b4721df7894c1487f675d",
+  "ops": [
+    {
+      "copy": [
+        0,
+        46765
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": ".reg .b32 virtualX,virtualTid,firstX,todo,tileBit;\n.reg .pred groupDone;\n"
+    },
+    {
+      "copy": [
+        46765,
+        526
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": "mov.u32 virtualTid,%tid.x; mov.u32 firstX,%ctaid.x; mov.u32 todo,1;\n{ .reg .b32 nx,ny,bx,by,ix,iy,width,lane,bits; .reg .b64 addr,off; .reg .pred ok,dim,large,read,dirty;\nmov.u32 nx,%nctaid.x; mov.u32 ny,%nctaid.y; mov.u32 bx,%ntid.x; mov.u32 by,%ntid.y;\nsetp.eq.u32 dim,nx,15; setp.eq.and.u32 dim,ny,68,dim;\nsetp.eq.u32 large,nx,20; setp.eq.and.u32 large,ny,90,large;\nor.pred ok,dim,large; setp.eq.and.u32 ok,bx,32,ok; setp.eq.and.u32 ok,by,8,ok;\n@!ok bra GROUP_TILE;\nmov.u32 by,%tid.y; mad.lo.u32 virtualTid,by,32,virtualTid; shl.b32 firstX,firstX,3; mov.u32 todo,255;\nsetp.eq.and.u32 dim,%r23,11,dim; setp.eq.and.u32 dim,%r24,1920,dim; setp.eq.and.u32 dim,%r20,1080,dim;\nsetp.eq.and.u32 large,%r23,12,large; setp.eq.and.u32 large,%r24,2560,large; setp.eq.and.u32 large,%r20,1440,large;\nor.pred ok,dim,large; setp.ne.and.u64 ok,%rd11,0,ok; @!ok bra GROUP_TILE;\nmov.u32 lane,%laneid; setp.lt.u32 read,lane,8; add.u32 ix,firstX,lane; mov.u32 iy,%ctaid.y;\nshr.u32 width,%r24,4; mad.lo.u32 ix,iy,width,ix;\ncvta.to.global.u64 addr,%rd11; mul.wide.u32 off,ix,8; add.u64 addr,addr,off;\nmov.u32 bits,0x3c000000; @read ld.global.u32 bits,[addr+4]; shr.u32 bits,bits,16; setp.ne.u32 dirty,bits,15360;\nvote.ballot.sync.b32 todo,dirty,-1; setp.eq.u32 ok,todo,0; @ok ret;\n"
+    },
+    {
+      "copy": [
+        27596,
+        2
+      ]
+    },
+    {
+      "add": "GROUP_TILE:\nbfind.u32 tileBit,todo; add.u32 virtualX,firstX,tileBit;\n{ .reg .b32 flag; shl.b32 flag,1,tileBit; xor.b32 todo,todo,flag; }\n{ .reg .pred ok,dim; .reg .b32 x,y,w,idx,bits; .reg .b64 base,off;\nsetp.eq.u32 ok,%r23,11; setp.eq.and.u32 ok,%r24,1920,ok; setp.eq.and.u32 ok,%r20,1080,ok;\nsetp.eq.u32 dim,%r23,12; setp.eq.and.u32 dim,%r24,2560,dim; setp.eq.and.u32 dim,%r20,1440,dim;\nor.pred ok,ok,dim; setp.ne.and.u64 ok,%rd11,0,ok; @!ok bra FINE_SLOW;\nmov.u32 x,virtualX; mov.u32 y,%ctaid.y; add.u32 w,%r24,15; shr.u32 w,w,4;\n{ .reg .b32 h; add.u32 h,%r20,15; shr.u32 h,h,4;\nsetp.lt.u32 dim,x,w; setp.lt.and.u32 dim,y,h,dim; @!dim bra GROUP_END; }\nmad.lo.u32 idx,y,w,x; cvta.to.global.u64 base,%rd11; mul.wide.u32 off,idx,8; add.u64 base,base,off;\nld.global.u32 bits,[base+4]; shr.u32 bits,bits,16; setp.eq.u32 ok,bits,15360;\n@ok bra GROUP_END;\nFINE_SLOW:\n"
+    },
+    {
+      "copy": [
+        27596,
+        2
+      ]
+    },
+    {
+      "copy": [
+        47291,
+        561
+      ]
+    },
+    {
+      "add": "mov.u32 %r29, virtualTid;\n"
+    },
+    {
+      "copy": [
+        47874,
+        86
+      ]
+    },
+    {
+      "add": "mov.u32 %r30, virtualX;\n"
+    },
+    {
+      "copy": [
+        47984,
+        1808
+      ]
+    },
+    {
+      "add": "mov.u32 %r75, virtualX;\n"
+    },
+    {
+      "copy": [
+        49816,
+        4940
+      ]
+    },
+    {
+      "add": "mov.u32 %r170, virtualX;\n"
+    },
+    {
+      "copy": [
+        54781,
+        5128
+      ]
+    },
+    {
+      "add": "mov.u32 %r249, virtualX;\n"
+    },
+    {
+      "copy": [
+        59934,
+        4820
+      ]
+    },
+    {
+      "add": "mov.u32 %r317, virtualX;\n"
+    },
+    {
+      "copy": [
+        64779,
+        229
+      ]
+    },
+    {
+      "copy": [
+        67696,
+        72
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        2,
+        3
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        67773,
+        42
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        67816,
+        22
+      ]
+    },
+    {
+      "copy": [
+        65008,
+        2688
+      ]
+    },
+    {
+      "copy": [
+        67768,
+        1
+      ]
+    },
+    {
+      "copy": [
+        67838,
+        469
+      ]
+    },
+    {
+      "add": "GROUP_END:\nsetp.eq.u32 groupDone,todo,0; @groupDone ret;\nbar.sync 0; bra GROUP_TILE;\n"
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        68312,
+        8
+      ]
+    }
+  ]
+}

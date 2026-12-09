@@ -1,0 +1,99 @@
+{
+  "base_sha256": "f5da7709bb4ab35bcb9e4a7ea84e25132d4b0dac8b346fcb32feb8d94925402a",
+  "result_sha256": "9248f1838045147972b029640d75ebd0e4b5c7a2e452f95ba97eb7b8a0401b58",
+  "ops": [
+    {
+      "copy": [
+        0,
+        577
+      ]
+    },
+    {
+      "add": "{ .reg .b32 lane,warp,row,x,y,bits,xmask1,xmask2,base,address,gx,gy; .reg .f32 v0,v1,v2,v3; .reg .pred valid,invalid,mask,leader;\n"
+    },
+    {
+      "copy": [
+        693,
+        789
+      ]
+    },
+    {
+      "add": "shr.u32 xmask1,bits,1; shr.u32 xmask2,bits,2;\nor.b32 bits,bits,xmask1; or.b32 bits,bits,xmask2;\n"
+    },
+    {
+      "copy": [
+        1482,
+        612
+      ]
+    },
+    {
+      "add": "shr.u32 xmask1,bits,1; shr.u32 xmask2,bits,2;\nor.b32 bits,bits,xmask1; or.b32 bits,bits,xmask2;\n"
+    },
+    {
+      "copy": [
+        2094,
+        617
+      ]
+    },
+    {
+      "add": "shr.u32 xmask1,bits,1; shr.u32 xmask2,bits,2;\nor.b32 bits,bits,xmask1; or.b32 bits,bits,xmask2;\n"
+    },
+    {
+      "copy": [
+        2711,
+        1450
+      ]
+    },
+    {
+      "add": "{ .reg .b32 x,y,idx,rr<6>,unused; .reg .b64 ptr,off,left,right;\n.reg .f32 v<5>,w<5>,lo,hi,peer,mix,inv; .reg .b16 half<10>; .reg .pred odd,ok;\nsetp.eq.u32 ok,%r70,4; and.b32 x,%r66,7; setp.eq.and.u32 ok,x,0,ok;\nand.b32 y,%r67,3; setp.eq.and.u32 ok,y,0,ok; @!ok bra GENERAL_INTERP;\nand.b32 y,%r12,1; setp.ne.u32 odd,y,0; selp.u32 y,%r80,%r76,odd;\nld.param.u64 ptr,[Kernel_OutputPull_param_0+64]; cvta.to.global.u64 ptr,ptr;\nmad.lo.u32 idx,y,%r82,%r77; mul.wide.u32 off,idx,16; add.u64 left,ptr,off;\nmad.lo.u32 idx,y,%r82,%r84; mul.wide.u32 off,idx,16; add.u64 right,ptr,off;\nld.global.v4.u32 {rr0,rr1,rr2,unused},[left];\nld.global.v4.u32 {rr3,rr4,rr5,unused},[right];\nmov.b32 {half0,half1},rr0; mov.b32 {half2,half3},rr1; cvt.u16.u32 half4,rr2;\nmov.b32 {half5,half6},rr3; mov.b32 {half7,half8},rr4; cvt.u16.u32 half9,rr5;\nsub.ftz.f32 inv,0f3F800000,%f89; sub.ftz.f32 %f107,0f3F800000,%f87;\ncvt.f32.f16 v0,half0; cvt.f32.f16 w0,half5;\nmul.ftz.f32 mix,w0,%f89; fma.rn.ftz.f32 mix,inv,v0,mix;\nshfl.sync.bfly.b32 peer,mix,8,31,-1; selp.f32 lo,peer,mix,odd; selp.f32 hi,mix,peer,odd;\nmul.ftz.f32 hi,%f87,hi; fma.rn.ftz.f32 %f112,%f107,lo,hi;\ncvt.f32.f16 v1,half1; cvt.f32.f16 w1,half6;\nmul.ftz.f32 mix,w1,%f89; fma.rn.ftz.f32 mix,inv,v1,mix;\nshfl.sync.bfly.b32 peer,mix,8,31,-1; selp.f32 lo,peer,mix,odd; selp.f32 hi,mix,peer,odd;\nmul.ftz.f32 hi,%f87,hi; fma.rn.ftz.f32 %f113,%f107,lo,hi;\ncvt.f32.f16 v2,half2; cvt.f32.f16 w2,half7;\nmul.ftz.f32 mix,w2,%f89; fma.rn.ftz.f32 mix,inv,v2,mix;\nshfl.sync.bfly.b32 peer,mix,8,31,-1; selp.f32 lo,peer,mix,odd; selp.f32 hi,mix,peer,odd;\nmul.ftz.f32 hi,%f87,hi; fma.rn.ftz.f32 %f114,%f107,lo,hi;\ncvt.f32.f16 v3,half3; cvt.f32.f16 w3,half8;\nmul.ftz.f32 mix,w3,%f89; fma.rn.ftz.f32 mix,inv,v3,mix;\nshfl.sync.bfly.b32 peer,mix,8,31,-1; selp.f32 lo,peer,mix,odd; selp.f32 hi,mix,peer,odd;\nmul.ftz.f32 hi,%f87,hi; fma.rn.ftz.f32 %f115,%f107,lo,hi;\ncvt.f32.f16 v4,half4; cvt.f32.f16 w4,half9;\nmul.ftz.f32 v4,v4,0fBFB8AA3B; ex2.approx.ftz.f32 v4,v4; add.ftz.f32 v4,v4,0f3F800000; rcp.approx.ftz.f32 v4,v4;\nmul.ftz.f32 w4,w4,0fBFB8AA3B; ex2.approx.ftz.f32 w4,w4; add.ftz.f32 w4,w4,0f3F800000; rcp.approx.ftz.f32 w4,w4;\nmul.ftz.f32 mix,w4,%f89; fma.rn.ftz.f32 mix,inv,v4,mix;\nshfl.sync.bfly.b32 peer,mix,8,31,-1; selp.f32 lo,peer,mix,odd; selp.f32 hi,mix,peer,odd;\nmov.f32 %f133,lo; mul.ftz.f32 %f136,%f87,hi;\nbra FINISH_INTERP;\nGENERAL_INTERP:\n"
+    },
+    {
+      "copy": [
+        2750,
+        2
+      ]
+    },
+    {
+      "copy": [
+        4161,
+        3370
+      ]
+    },
+    {
+      "add": "FINISH_INTERP:\n"
+    },
+    {
+      "copy": [
+        7531,
+        385
+      ]
+    },
+    {
+      "add": " and.b32 a,a,b; and.b32 a,a,c; shr.u32 a,a,%r9; and.b32 a,a,7;\n"
+    },
+    {
+      "copy": [
+        8191,
+        1307
+      ]
+    },
+    {
+      "copy": [
+        10180,
+        933
+      ]
+    },
+    {
+      "copy": [
+        9498,
+        682
+      ]
+    },
+    {
+      "copy": [
+        11113,
+        11506
+      ]
+    }
+  ]
+}

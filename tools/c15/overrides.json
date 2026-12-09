@@ -1,0 +1,331 @@
+{
+  "manifest_sha256": "e4fd4ca51c991c71081807ec8b5ce25410a69c08127f3c46c7e0e4302cce6702",
+  "rules_sha256": "923fec11a50b8b121ede12fc7f71acbd521d1b759166286ef9f1283e571e6cce",
+  "pack_sha256": "621da600de2421ba6a23c7f5365346768599a8d37992105e78a2cdd8741506f3",
+  "programs": {
+    "0": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/b0x32t128/source.cu",
+      "origin": "mfg-r2-dl2/b0x32t128/source.cu",
+      "flags": [
+        "-DID=0",
+        "-DTX=32",
+        "-DTY=8",
+        "-DTHREADS=128"
+      ],
+      "ptx_sha256": "db5241968367dbba1ab1232d61c52b6e042de4c20ec284d8c9f8d1681f70bcca",
+      "cubin_sha256": "f85534d36c499f5c8481af64ce06dcf04fe8ef24dc250171ad00b7aba6548dc1"
+    },
+    "1": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/p1v/source.cu",
+      "origin": "mfg-dl2-block0/p1v/source.cu",
+      "flags": [],
+      "ptx_sha256": "a60bd04c6754095f80f084d0d2050bd3205fa7c5931e2af622abc90be9745720",
+      "cubin_sha256": "b5242275a8c43dbeaf5f2c89e19a0b9a7398ded1ffe40f564909b0dea0bb9dff"
+    },
+    "2": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/grid2b/source.cu",
+      "origin": "mfg-r2-dl2/grid2b/source.cu",
+      "flags": [
+        "-DID=2",
+        "-DTX=24",
+        "-DTY=8",
+        "-DNC=32",
+        "-DCP=4",
+        "-DROWS=2",
+        "-DUNROLLG=1"
+      ],
+      "ptx_sha256": "c081a637c9e119941bbfdac011659f1c8caa5e1093a31caea1811a1ce1334d2c",
+      "cubin_sha256": "94c7499a666a770d8ec84fdb89245a9c59f1d8ffea327f11cb6386234e91ab4e"
+    },
+    "3": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/grid2b/source.cu",
+      "origin": "mfg-r2-dl2/cell3/source.cu",
+      "flags": [
+        "-DID=3",
+        "-DTX=16",
+        "-DTY=8",
+        "-DNC=32",
+        "-DCP=4",
+        "-DROWS=1",
+        "-DUNROLLG=1"
+      ],
+      "ptx_sha256": "7c0f7dd2e8048a36984a033b3aaf784e9f631bd5909c2ce78c4787a5c4b8620c",
+      "cubin_sha256": "a58d75ff27a4fa88ec4e1b7a1a248fc8a356211a43139693df824e9cb110891a"
+    },
+    "4": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/grid2b/source.cu",
+      "origin": "mfg-r2-dl2/cell4/source.cu",
+      "flags": [
+        "-DID=4",
+        "-DTX=16",
+        "-DTY=8",
+        "-DNC=64",
+        "-DCP=4",
+        "-DROWS=2",
+        "-DUNROLLG=1"
+      ],
+      "ptx_sha256": "71a69227adbf49106df21c4722343c1d04e88bb4ac3db030e90ef7c65683e368",
+      "cubin_sha256": "9782900bba9b0e7d1e6cca9aae60ad1b0e3aca1474eb2454254fc0283c7fedb9"
+    },
+    "5": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/sp5b/source.cu",
+      "origin": "mfg-r2-dl2/sp5b/source.cu",
+      "flags": [
+        "-DID=5",
+        "-DTX=20",
+        "-DTY=2",
+        "-DNC=64",
+        "-DCP=4",
+        "-DROWS=1",
+        "-DPIX=4"
+      ],
+      "ptx_sha256": "e201bb9a01893f35a0c765e8a0151d9f048195a027771abeee5fd4d340883571",
+      "cubin_sha256": "2c0976f264c17e4de1898cd9c5e844fd66b75c96fe28f39687759fed5ffbcd01"
+    },
+    "6": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/pair6/source.cu",
+      "origin": "mfg-r2-dl2/pair6/source.cu",
+      "flags": [
+        "-DID=6",
+        "-DTX=32",
+        "-DTY=8",
+        "-DTHREADS=256",
+        "-DNC=96",
+        "-DKB=4",
+        "-DCP=3",
+        "-DKU=1",
+        "-DBATCH=16"
+      ],
+      "ptx_sha256": "dbf813d35b19737fa3e175324b138e32fd49f13b46982fa7d553c9d260699e3a",
+      "cubin_sha256": "7698cd02d918b9f3cb9ebebb7bc9903ad1108b02ac86504bbaad43d449ddeeb9"
+    },
+    "9": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/pair9/source.cu",
+      "origin": "mfg-r2-dl2/pair9/source.cu",
+      "flags": [
+        "-DID=9",
+        "-DTX=32",
+        "-DTY=8",
+        "-DTHREADS=128",
+        "-DNC=16",
+        "-DKB=6",
+        "-DCP=4",
+        "-DKU=1",
+        "-DBATCH=16"
+      ],
+      "ptx_sha256": "535cbc64b4492df3f1474c005fbcb8c2b1810a412e7a25dab838e48482c7f521",
+      "cubin_sha256": "20bc61863057988d8df48a01dc5609a407b38714010dd16f85c89f1ddea22fe5"
+    },
+    "10": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/grid2b/source.cu",
+      "origin": "mfg-r2-dl2/grid10b/source.cu",
+      "flags": [
+        "-DID=10",
+        "-DTX=24",
+        "-DTY=8",
+        "-DNC=32",
+        "-DCP=4",
+        "-DROWS=2",
+        "-DUNROLLG=1"
+      ],
+      "ptx_sha256": "d3517e2891f16fa94a1a239cd2ee36f2b290f3c64282efaf57d3dd5a3260bcf2",
+      "cubin_sha256": "b4ee796f3102f84c36ab544d1d8a8472aadc5fe0351290c92e7f0c517c09b5f5"
+    },
+    "11": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/rSmall/source.cu",
+      "origin": "mfg-dl2-block1/rSmall/source.cu",
+      "flags": [
+        "-DPROGRAM=11",
+        "-DTX=12",
+        "-DTY=4",
+        "-DROWS=1",
+        "-DCP=4"
+      ],
+      "ptx_sha256": "47a5cc953ac4e3d5929602cb4bd80f43a496fe17d528fe07e3d8fcee3b429129",
+      "cubin_sha256": "89c3cf459ef148a3951474d17e30fd81972d09974a4988b8b1ae018ae15ad8a3"
+    },
+    "12": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/quad12/source.cu",
+      "origin": "mfg-dl2-block1/quad12/source.cu",
+      "flags": [
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=128",
+        "-DC13=4",
+        "-DC12=48",
+        "-DACC32=1",
+        "-DINTERP32=1",
+        "-DEP32=1",
+        "-DCP=6",
+        "-DKU=8",
+        "-DAHALF=2",
+        "-DWB=1"
+      ],
+      "ptx_sha256": "a91bef74aa148096910a329fd1dcddb662945708c65acb822e71a0dfac9bd91c",
+      "cubin_sha256": "795e1a551961aad959f75ece1669a44c734784a00bd798372ae2fe10d22ae4ea"
+    },
+    "13": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/quad13/source.cu",
+      "origin": "mfg-dl2-block1/quad13/source.cu",
+      "flags": [
+        "-DTX=32",
+        "-DTY=8",
+        "-DTHREADS=256",
+        "-DC13=4",
+        "-DWB=9",
+        "-DACC32=1",
+        "-DINTERP32=1",
+        "-DEP32=1",
+        "-DBRANCH13=1",
+        "-DAHALF=2"
+      ],
+      "ptx_sha256": "699869860e8dbef294664c80ce560158279e05645491b7a02dfa9215c89ceafb",
+      "cubin_sha256": "f6f61bf469a2214a1454d257f427e9d4e98f341fff2ee42f13c34eed4d4e253e"
+    },
+    "17": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/resample.cu",
+      "origin": "mfg-r3-dl1/resample.cu",
+      "flags": [
+        "--fmad=false",
+        "-DCHANNELS=32",
+        "-DCOMPACT",
+        "-DPRODUCER"
+      ],
+      "ptx_sha256": "3d7259d78132dc5cd42af9ced19652dd1ef0d465e63cf93e48ffbe8466a55e7e",
+      "cubin_sha256": "7cf91a4642812cbe896c341d106e74bb6c501ee6d3bbdc4e7a3b6cd61a5dce49"
+    },
+    "18": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/resample.cu",
+      "origin": "mfg-r3-dl1/resample.cu",
+      "flags": [
+        "--fmad=false",
+        "-DCHANNELS=32",
+        "-DCOMPACT"
+      ],
+      "ptx_sha256": "33c22eba66a2d07885ff0cddf71b52b31bc8cb08c8c9816b8b04a756a330449c",
+      "cubin_sha256": "13465c2033063383a1def41c54f9e307b5506200a16d79e86a5abb9feea12f4a"
+    },
+    "21": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/wino-pad.cu",
+      "origin": "mfg-r3-dl1/packs/pre/wino-pad.cu",
+      "flags": [
+        "-DCI=48",
+        "-DCO=32",
+        "-DNTX=8",
+        "-DNTY=4"
+      ],
+      "ptx_sha256": "1b09f739f126fe11ee2300aaebdec8b8d99cfc8faedc00a2ab8853a9a688beb7",
+      "cubin_sha256": "3de06eefeef7d5826b8a0c46363395e274f54ca9d0b66dec2025a4f08cda87cb"
+    },
+    "28": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/resample.cu",
+      "origin": "mfg-r3-dl1/resample.cu",
+      "flags": [
+        "--fmad=false",
+        "-DCHANNELS=256",
+        "-DCOMPACT",
+        "-DPRODUCER"
+      ],
+      "ptx_sha256": "4a84a028b118f8605b24ca93f3fa176960d31c8494ccb5e8c02be2c30ca3fb3b",
+      "cubin_sha256": "e659557c6e4c7f2e5a0e1d8691ddf9593ad421d1a42889b2d65a466a4452af49"
+    },
+    "29": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/resample.cu",
+      "origin": "mfg-r3-dl1/resample.cu",
+      "flags": [
+        "--fmad=false",
+        "-DCHANNELS=256",
+        "-DCOMPACT"
+      ],
+      "ptx_sha256": "e29135613837a8dc52903ab5f4869a66a1e35343aecfec6f330f457a64865023",
+      "cubin_sha256": "db27ecad51df592a99b26e9930c2a5e108c4983585ff006ce03f20d341f6ad5a"
+    },
+    "31": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/resample.cu",
+      "origin": "mfg-r3-dl1/resample.cu",
+      "flags": [
+        "--fmad=false",
+        "-DCHANNELS=128",
+        "-DCOMPACT",
+        "-DPRODUCER"
+      ],
+      "ptx_sha256": "2f1e26e405196ff95f60e6744c0764dac225fa1dce66d0a8fe998e539476836d",
+      "cubin_sha256": "3626e5d4dcbf7a390a4adb62ffda33aeac14e577c2dc03afa9cb6d8264e82114"
+    },
+    "32": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/resample.cu",
+      "origin": "mfg-r3-dl1/resample.cu",
+      "flags": [
+        "--fmad=false",
+        "-DCHANNELS=128",
+        "-DCOMPACT"
+      ],
+      "ptx_sha256": "d43df075317edab048b6cf8e04f1859c55910228e1148758fc3ad2b5461df395",
+      "cubin_sha256": "e8d62cad6f179454f20f5adfafe6a6d27dbb9c341776a50d42fe39688e83b57f"
+    },
+    "36": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/resample.cu",
+      "origin": "mfg-r3-dl1/resample.cu",
+      "flags": [
+        "--fmad=false",
+        "-DCHANNELS=64",
+        "-DCOMPACT",
+        "-DPRODUCER"
+      ],
+      "ptx_sha256": "d6a9c0cb2e073ae43d2b9f59f17e65a2eb4d4a15314ba2b2e2cb31721dec61e0",
+      "cubin_sha256": "79640c3ec4fab4cbd6d71c8b22932000ce0413fb76d60c6fef5337ae3316d0a0"
+    },
+    "37": {
+      "category": "native-cuda",
+      "source": "tools/sources/mfg/dl1/resample.cu",
+      "origin": "mfg-r3-dl1/resample.cu",
+      "flags": [
+        "--fmad=false",
+        "-DCHANNELS=64",
+        "-DCOMPACT"
+      ],
+      "ptx_sha256": "65c9234dd13e72425c93639ab856667febb975c68e477aa14bd10df614504f47",
+      "cubin_sha256": "77c77316fea2900aeb495758ee1822e061f90fd114fd965a386f382d34af3cb4"
+    },
+    "60": {
+      "category": "lowered-nvidia-transform",
+      "recipe": "transforms/c15/60.recipe.json",
+      "cubin_sha256": "e3e0ecdcb94b5ae82a6b43d80d6e8ad46f6233bca7e74bef03a24f3d648521af"
+    },
+    "62": {
+      "category": "lowered-nvidia-transform",
+      "recipe": "transforms/c15/62.recipe.json",
+      "cubin_sha256": "ded95e3f1a47b989f45ea555db67bc37643b351a457e33887f25d2f42754c516"
+    },
+    "63": {
+      "category": "lowered-nvidia-transform",
+      "recipe": "transforms/c15/63.recipe.json",
+      "cubin_sha256": "c2dcf64a407f6dced7ad9be78d5ea7d58f3b2e6b5eb34323af5d9c1aba34dcec"
+    },
+    "temporal-final": {
+      "category": "lowered-nvidia-transform",
+      "recipe": "transforms/c15/temporal-final.recipe.json",
+      "cubin_sha256": "eaa4a4ba580f1b07f5128c3dcda62799f38b8208427fbdaa004e7c62ddc7aab6"
+    }
+  }
+}

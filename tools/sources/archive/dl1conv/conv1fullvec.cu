@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: LicenseRef-TRP-GPL-3.0-with-exceptions
+#include <cuda_fp16.h>
+__device__ unsigned bits(half2 h){__half2_raw r=h;return unsigned(r.x)|(unsigned(r.y)<<16);}
+#ifndef TX
+#define TX 8
+#endif
+#ifndef TY
+#define TY 8
+#endif
+#ifndef CP
+#define CP 4
+#endif
+#ifndef THREADS
+#define THREADS 128
+#endif
+#ifndef ROUND
+#define ROUND 1
+#endif
+#ifndef KU
+#define KU 16
+#endif
+#ifndef NC
+#define NC 32
+#endif
+constexpr int NP=TX*TY, GROUPS=NC/CP, PP=NP*GROUPS/THREADS, SP=TX*TY;
+extern "C" __global__ __launch_bounds__(THREADS) void k_conv_fp16_nhwc(const half* __restrict__ w, const half* __restrict__ in, int iw,int ih,half* __restrict__ out,int ow,int oh){
+ __shared__ float a[CI][SP];
+ __shared__ __align__(16) float b[1][CI][NC];
+ int t=threadIdx.x, oc=(t%GROUPS)*CP, p0=t/GROUPS;
+ float c[PP][CP];
+ #pragma unroll
+ for(int p=0;p<PP;p++){
+  #pragma unroll
+  for(int n=0;n<CP;n++) c[p][n]=__half2float(w[CI*CO*2+((oc+n+blockIdx.z*NC)/8)*128+(oc+n)%8]);
+ }
+ for(int i=t;i<(CI/2)*SP;i+=THREADS){int k=(i%(CI/2))*2,s=i/(CI/2),x=blockIdx.x*TX+s%TX,y=blockIdx.y*TY+s/TX;
+ float2 v=make_float2(0,0);if(x<iw&&y<ih)v=__half22float2(*reinterpret_cast<const half2*>(in+(y*iw+x)*CI+k));a[k][s]=v.x;a[k+1][s]=v.y;
+ }
+ for(int i=t;i<(CI/2)*NC;i+=THREADS){int pair=i%8,n=(i/8)%NC,cg=i/(8*NC),k=cg*16+(pair/2)*2+(pair%2)*8,nn=n+blockIdx.z*NC;
+ int wi=(nn/8)*CI*8+cg*128+(nn%8)*16+pair*2;float2 v=__half22float2(*reinterpret_cast<const half2*>(w+wi));b[0][k][n]=v.x;b[0][k+1][n]=v.y;
+ }
+ __syncthreads();
+ #pragma unroll 1
+ for(int cg=0;cg<CI/16;cg++){
+  #pragma unroll 1
+  for(int xy=0;xy<1;xy++){
+   #pragma unroll KU
+   for(int j=0;j<16;j++){
+    int k=(j/4)*2+(j%2)+(j%4/2)*8;
+    float bv[CP];
+    #if CP == 4
+    unsigned addr=__cvta_generic_to_shared(&b[xy][cg*16+k][oc]);
+    asm volatile("ld.shared.v4.f32 {%0,%1,%2,%3}, [%4];" : "=f"(bv[0]),"=f"(bv[1]),"=f"(bv[2]),"=f"(bv[3]) : "r"(addr) : "memory");
+    #else
+    #pragma unroll
+    for(int n=0;n<CP;n++) bv[n]=b[xy][cg*16+k][oc+n];
+    #endif
+    #pragma unroll
+    for(int p=0;p<PP;p++){int pos=p0+p*(THREADS/GROUPS);float av=a[cg*16+k][pos];
+     #pragma unroll
+     for(int n=0;n<CP;n++) c[p][n]=fmaf(av,bv[n],c[p][n]);
+    }
+   }
+   #if ROUND
+   #pragma unroll
+   for(int p=0;p<PP;p++){
+    #pragma unroll
+    for(int n=0;n<CP;n++)c[p][n]=__half2float(__float2half_rn(c[p][n]));
+   }
+   #endif
+  }
+ }
+ #pragma unroll
+ for(int p=0;p<PP;p++){int pos=p0+p*(THREADS/GROUPS),x=blockIdx.x*TX+pos%TX,y=blockIdx.y*TY+pos/TX;
+  if(x<ow&&y<oh){
+   float v[4];
+   #pragma unroll
+   for(int n=0;n<4;n++){v[n]=c[p][n];if(ACT && v[n]<0)v[n]*=0.01000213623046875f;}
+   uint2 packed=make_uint2(bits(__floats2half2_rn(v[0],v[1])),bits(__floats2half2_rn(v[2],v[3])));
+   *reinterpret_cast<uint2*>(out+(y*ow+x)*CO+blockIdx.z*NC+oc)=packed;
+  }
+ }
+}

@@ -1,0 +1,658 @@
+[
+  {
+    "rule": 0,
+    "program": "24",
+    "classification": "production-override",
+    "production_descriptors": [
+      22
+    ]
+  },
+  {
+    "rule": 1,
+    "program": "24",
+    "classification": "production-override",
+    "production_descriptors": [
+      86
+    ]
+  },
+  {
+    "rule": 2,
+    "program": "27",
+    "classification": "production-override",
+    "production_descriptors": [
+      21
+    ]
+  },
+  {
+    "rule": 3,
+    "program": "27",
+    "classification": "production-override",
+    "production_descriptors": [
+      85
+    ]
+  },
+  {
+    "rule": 4,
+    "program": "30",
+    "classification": "production-override",
+    "production_descriptors": [
+      25
+    ]
+  },
+  {
+    "rule": 5,
+    "program": "30",
+    "classification": "production-override",
+    "production_descriptors": [
+      89
+    ]
+  },
+  {
+    "rule": 6,
+    "program": "33",
+    "classification": "production-override",
+    "production_descriptors": [
+      29
+    ]
+  },
+  {
+    "rule": 7,
+    "program": "33",
+    "classification": "production-override",
+    "production_descriptors": [
+      93
+    ]
+  },
+  {
+    "rule": 8,
+    "program": "35",
+    "classification": "production-override",
+    "production_descriptors": [
+      33
+    ]
+  },
+  {
+    "rule": 9,
+    "program": "35",
+    "classification": "production-override",
+    "production_descriptors": [
+      97
+    ]
+  },
+  {
+    "rule": 10,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      12
+    ]
+  },
+  {
+    "rule": 11,
+    "program": "22",
+    "classification": "synthetic-network-only",
+    "production_descriptors": []
+  },
+  {
+    "rule": 12,
+    "program": "22",
+    "classification": "synthetic-network-only",
+    "production_descriptors": []
+  },
+  {
+    "rule": 13,
+    "program": "22",
+    "classification": "synthetic-network-only",
+    "production_descriptors": []
+  },
+  {
+    "rule": 14,
+    "program": "22",
+    "classification": "synthetic-network-only",
+    "production_descriptors": []
+  },
+  {
+    "rule": 15,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      76
+    ]
+  },
+  {
+    "rule": 16,
+    "program": "22",
+    "classification": "synthetic-network-only",
+    "production_descriptors": []
+  },
+  {
+    "rule": 17,
+    "program": "22",
+    "classification": "synthetic-network-only",
+    "production_descriptors": []
+  },
+  {
+    "rule": 18,
+    "program": "22",
+    "classification": "synthetic-network-only",
+    "production_descriptors": []
+  },
+  {
+    "rule": 19,
+    "program": "22",
+    "classification": "synthetic-network-only",
+    "production_descriptors": []
+  },
+  {
+    "rule": 20,
+    "program": "0",
+    "classification": "production-override",
+    "production_descriptors": [
+      52
+    ]
+  },
+  {
+    "rule": 21,
+    "program": "0",
+    "classification": "production-override",
+    "production_descriptors": [
+      116
+    ]
+  },
+  {
+    "rule": 22,
+    "program": "2",
+    "classification": "production-override",
+    "production_descriptors": [
+      47
+    ]
+  },
+  {
+    "rule": 23,
+    "program": "2",
+    "classification": "production-override",
+    "production_descriptors": [
+      111
+    ]
+  },
+  {
+    "rule": 24,
+    "program": "3",
+    "classification": "production-override",
+    "production_descriptors": [
+      48
+    ]
+  },
+  {
+    "rule": 25,
+    "program": "3",
+    "classification": "production-override",
+    "production_descriptors": [
+      112
+    ]
+  },
+  {
+    "rule": 26,
+    "program": "4",
+    "classification": "production-override",
+    "production_descriptors": [
+      49
+    ]
+  },
+  {
+    "rule": 27,
+    "program": "4",
+    "classification": "production-override",
+    "production_descriptors": [
+      113
+    ]
+  },
+  {
+    "rule": 28,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      14
+    ]
+  },
+  {
+    "rule": 29,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      16
+    ]
+  },
+  {
+    "rule": 30,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      18
+    ]
+  },
+  {
+    "rule": 31,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      20
+    ]
+  },
+  {
+    "rule": 32,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      78
+    ]
+  },
+  {
+    "rule": 33,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      80
+    ]
+  },
+  {
+    "rule": 34,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      82
+    ]
+  },
+  {
+    "rule": 35,
+    "program": "22",
+    "classification": "production-override",
+    "production_descriptors": [
+      84
+    ]
+  },
+  {
+    "rule": 36,
+    "program": "46",
+    "classification": "production-override",
+    "production_descriptors": [
+      43
+    ]
+  },
+  {
+    "rule": 37,
+    "program": "46",
+    "classification": "production-override",
+    "production_descriptors": [
+      107
+    ]
+  },
+  {
+    "rule": 38,
+    "program": "14",
+    "classification": "production-override",
+    "production_descriptors": [
+      26
+    ]
+  },
+  {
+    "rule": 39,
+    "program": "14",
+    "classification": "production-override",
+    "production_descriptors": [
+      90
+    ]
+  },
+  {
+    "rule": 40,
+    "program": "15",
+    "classification": "production-override",
+    "production_descriptors": [
+      36
+    ]
+  },
+  {
+    "rule": 41,
+    "program": "15",
+    "classification": "production-override",
+    "production_descriptors": [
+      100
+    ]
+  },
+  {
+    "rule": 42,
+    "program": "19",
+    "classification": "production-override",
+    "production_descriptors": [
+      40
+    ]
+  },
+  {
+    "rule": 43,
+    "program": "19",
+    "classification": "production-override",
+    "production_descriptors": [
+      104
+    ]
+  },
+  {
+    "rule": 44,
+    "program": "20",
+    "classification": "production-override",
+    "production_descriptors": [
+      41
+    ]
+  },
+  {
+    "rule": 45,
+    "program": "20",
+    "classification": "production-override",
+    "production_descriptors": [
+      105
+    ]
+  },
+  {
+    "rule": 46,
+    "program": "23",
+    "classification": "production-override",
+    "production_descriptors": [
+      13
+    ]
+  },
+  {
+    "rule": 47,
+    "program": "23",
+    "classification": "production-override",
+    "production_descriptors": [
+      77
+    ]
+  },
+  {
+    "rule": 48,
+    "program": "34",
+    "classification": "production-override",
+    "production_descriptors": [
+      32
+    ]
+  },
+  {
+    "rule": 49,
+    "program": "34",
+    "classification": "production-override",
+    "production_descriptors": [
+      96
+    ]
+  },
+  {
+    "rule": 50,
+    "program": "38",
+    "classification": "production-override",
+    "production_descriptors": [
+      37
+    ]
+  },
+  {
+    "rule": 51,
+    "program": "38",
+    "classification": "production-override",
+    "production_descriptors": [
+      101
+    ]
+  },
+  {
+    "rule": 52,
+    "program": "29",
+    "classification": "production-override",
+    "production_descriptors": [
+      24
+    ]
+  },
+  {
+    "rule": 53,
+    "program": "29",
+    "classification": "production-override",
+    "production_descriptors": [
+      88
+    ]
+  },
+  {
+    "rule": 54,
+    "program": "32",
+    "classification": "production-override",
+    "production_descriptors": [
+      28
+    ]
+  },
+  {
+    "rule": 55,
+    "program": "32",
+    "classification": "production-override",
+    "production_descriptors": [
+      31
+    ]
+  },
+  {
+    "rule": 56,
+    "program": "32",
+    "classification": "production-override",
+    "production_descriptors": [
+      92
+    ]
+  },
+  {
+    "rule": 57,
+    "program": "32",
+    "classification": "production-override",
+    "production_descriptors": [
+      95
+    ]
+  },
+  {
+    "rule": 58,
+    "program": "37",
+    "classification": "production-override",
+    "production_descriptors": [
+      35
+    ]
+  },
+  {
+    "rule": 59,
+    "program": "37",
+    "classification": "production-override",
+    "production_descriptors": [
+      99
+    ]
+  },
+  {
+    "rule": 60,
+    "program": "10",
+    "classification": "production-override",
+    "production_descriptors": [
+      56
+    ]
+  },
+  {
+    "rule": 61,
+    "program": "10",
+    "classification": "production-override",
+    "production_descriptors": [
+      120
+    ]
+  },
+  {
+    "rule": 62,
+    "program": "11",
+    "classification": "production-override",
+    "production_descriptors": [
+      57
+    ]
+  },
+  {
+    "rule": 63,
+    "program": "11",
+    "classification": "production-override",
+    "production_descriptors": [
+      121
+    ]
+  },
+  {
+    "rule": 64,
+    "program": "12",
+    "classification": "production-override",
+    "production_descriptors": [
+      58
+    ]
+  },
+  {
+    "rule": 65,
+    "program": "12",
+    "classification": "production-override",
+    "production_descriptors": [
+      122
+    ]
+  },
+  {
+    "rule": 66,
+    "program": "13",
+    "classification": "production-override",
+    "production_descriptors": [
+      59
+    ]
+  },
+  {
+    "rule": 67,
+    "program": "13",
+    "classification": "production-override",
+    "production_descriptors": [
+      123
+    ]
+  },
+  {
+    "rule": 68,
+    "program": "21",
+    "classification": "production-override",
+    "production_descriptors": [
+      11
+    ]
+  },
+  {
+    "rule": 69,
+    "program": "21",
+    "classification": "production-override",
+    "production_descriptors": [
+      75
+    ]
+  },
+  {
+    "rule": 70,
+    "program": "16",
+    "classification": "production-override",
+    "production_descriptors": [
+      15
+    ]
+  },
+  {
+    "rule": 71,
+    "program": "16",
+    "classification": "production-override",
+    "production_descriptors": [
+      79
+    ]
+  },
+  {
+    "rule": 72,
+    "program": "25",
+    "classification": "production-override",
+    "production_descriptors": [
+      17
+    ]
+  },
+  {
+    "rule": 73,
+    "program": "25",
+    "classification": "production-override",
+    "production_descriptors": [
+      81
+    ]
+  },
+  {
+    "rule": 74,
+    "program": "26",
+    "classification": "production-override",
+    "production_descriptors": [
+      19
+    ]
+  },
+  {
+    "rule": 75,
+    "program": "26",
+    "classification": "production-override",
+    "production_descriptors": [
+      83
+    ]
+  },
+  {
+    "rule": 76,
+    "program": "5",
+    "classification": "production-override",
+    "production_descriptors": [
+      50
+    ]
+  },
+  {
+    "rule": 77,
+    "program": "5",
+    "classification": "production-override",
+    "production_descriptors": [
+      114
+    ]
+  },
+  {
+    "rule": 78,
+    "program": "6",
+    "classification": "production-override",
+    "production_descriptors": [
+      51
+    ]
+  },
+  {
+    "rule": 79,
+    "program": "6",
+    "classification": "production-override",
+    "production_descriptors": [
+      115
+    ]
+  },
+  {
+    "rule": 80,
+    "program": "7",
+    "classification": "production-override",
+    "production_descriptors": [
+      53
+    ]
+  },
+  {
+    "rule": 81,
+    "program": "7",
+    "classification": "production-override",
+    "production_descriptors": [
+      117
+    ]
+  },
+  {
+    "rule": 82,
+    "program": "9",
+    "classification": "production-override",
+    "production_descriptors": [
+      55
+    ]
+  },
+  {
+    "rule": 83,
+    "program": "9",
+    "classification": "production-override",
+    "production_descriptors": [
+      119
+    ]
+  }
+]

@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: LicenseRef-TRP-GPL-3.0-with-exceptions
+template<int NC,int CPT,int BASE> __device__ __forceinline__ void conv_branch13(const half* w,const half* bias,const half* in,const half* skip,half* out,int iw,int ih,int cw,int ch,int ow,int oh,int residual,int group=0,half* outB=nullptr,half* outC=nullptr){
+ constexpr int ID=13,IC=16;
+ constexpr int SP=(TX+2)*(TY+2),G=NC/CPT,PP=TX*TY*G/THREADS;
+ static_assert(THREADS%G==0 && (TX*TY*G)%THREADS==0,"thread/channel tiling must divide exactly");
+ extern __shared__ __align__(16) float arena[];
+ float (*a)[SP]=reinterpret_cast<float (*)[SP]>(arena);
+ float (*b)[IC][NC]=reinterpret_cast<float (*)[IC][NC]>(arena+IC*SP);
+ half pool[1];
+ int t=threadIdx.x,oc=t%G*CPT,p0=t/G,base=BASE;
+ for(int i=t;i<SP*(IC/2);i+=THREADS){int k=i%(IC/2)*2,s=i/(IC/2),x=blockIdx.x*TX+s%(TX+2)-1,y=blockIdx.y*TY+s/(TX+2)-1;
+  float2 v=make_float2(0,0);
+  if(x>=0&&x<cw&&y>=0&&y<ch){
+   if(ID>=12){v.x=interp(in,iw,ih,IC,x,y,k);v.y=interp(in,iw,ih,IC,x,y,k+1);}
+   else v=__half22float2(*reinterpret_cast<const half2*>(in+(y*iw+x)*IC+k));
+  }
+  #if AHALF
+  a[k][s]=__float2half_rn(v.x);a[k+1][s]=__float2half_rn(v.y);
+  #else
+  a[k][s]=v.x;a[k+1][s]=v.y;
+  #endif
+ }
+ float c[PP][CPT];
+ #pragma unroll
+ for(int p=0;p<PP;p++){
+  #pragma unroll
+  for(int n=0;n<CPT;n++)c[p][n]=__half2float(bias[(ID==12?group*16:base)+oc+n]);
+ }
+ __syncthreads();
+ #pragma unroll 1
+ for(int qb=0;qb<9;qb+=WB){
+  for(int i=t;i<(DIRECTW?0:WB*IC*NC/2);i+=THREADS){int k=i%(IC/2)*2,n=(i/(IC/2))%NC,ql=i/(IC*NC/2),q=qb+ql,nn=n+(ID==12?group*16:base);
+   int wi;
+   if(ID==9)wi=(nn*9+q)*IC+k;
+   else wi=(nn/8)*9*IC*8+q*IC*8+(k/16)*128+(k%16/8)*64+(nn%8)*8+k%8;
+   #if BHALF
+   b[ql][k][n]=w[wi];b[ql][k+1][n]=w[wi+1];
+   #else
+   float2 v=__half22float2(*reinterpret_cast<const half2*>(w+wi));b[ql][k][n]=v.x;b[ql][k+1][n]=v.y;
+   #endif
+  }
+  if(!DIRECTW)__syncthreads();
+  #pragma unroll 1
+  for(int ql=0;ql<WB;ql++){int q=qb+ql;
+  #pragma unroll
+  for(int cg=0;cg<(IC+15)/16;cg++){
+   #pragma unroll KU
+   for(int j=0;j<16;j++){
+    int k=cg*16+(j/4)*2+(j%2)+(j%4/2)*8;
+    if(k<IC){
+     float bv[CPT];
+     #if DIRECTW
+     #pragma unroll
+     for(int n=0;n<CPT;n++){
+      int nn=oc+n+(ID==12?group*16:base);
+      int wi=ID==9?(nn*9+q)*IC+k:(nn/8)*9*IC*8+q*IC*8+(k/16)*128+(k%16/8)*64+(nn%8)*8+k%8;
+      bv[n]=__half2float(__ldg(w+wi));
+     }
+     #elif BHALF
+     #pragma unroll
+     for(int n=0;n<CPT;n+=2){float2 v=__half22float2(*reinterpret_cast<const half2*>(&b[ql][k][oc+n]));bv[n]=v.x;bv[n+1]=v.y;}
+     #else
+     #pragma unroll
+     for(int n=0;n<CPT;n++)bv[n]=b[ql][k][oc+n];
+     #endif
+     #pragma unroll
+     for(int p=0;p<PP;p++){int pos=p0+p*(THREADS/G);float av=a[k][(pos/TX+q/3)*(TX+2)+pos%TX+q%3];
+      #pragma unroll
+      for(int n=0;n<CPT;n++)c[p][n]=fmaf(av,bv[n],c[p][n]);
+     }
+    }
+   }
+   #pragma unroll
+   for(int p=0;p<PP;p++){
+    #pragma unroll
+    for(int n=0;n<CPT;n++)if(!ACC32)c[p][n]=hr(c[p][n]);
+   }
+  }
+  }
+  if(!DIRECTW)__syncthreads();
+ }
+ #pragma unroll
+ for(int p=0;p<PP;p++){int pos=p0+p*(THREADS/G),x=blockIdx.x*TX+pos%TX,y=blockIdx.y*TY+pos/TX;
+  #pragma unroll
+  for(int n=0;n<CPT;n++){
+   float v=c[p][n];int cn=oc+n+base;
+   if(ID!=13)v=fmaxf(v,EP32?v*0.01000213623046875f:hr(v*0.01000213623046875f));
+   if(ID<=11)v=fminf(6.f,fmaxf(-6.f,v));
+   if(ID<=10)pool[pos*NC+cn]=__float2half_rn(v);
+   else if(x<ow&&y<oh){
+    int ix=(y*ow+x)*(ID==13?8:NC)+cn;
+    if(ID==11)v=hr(v+(residual?__half2float(skip[ix]):0.f));
+    if(ID==13){int lo=group==0?0:group==1?4:5,hi=group==0?4:group==1?5:8;
+     if(cn>=lo&&cn<hi){float s=__half2float(skip[(y*ow+x)*(hi-lo)+cn-lo]);v=group==0?hr(v+hr(2*s)):hr(fminf(6.f,fmaxf(-6.f,v))+s);out[ix]=__float2half_rn(v);}
+    }else if(ID==12&&NC==48){half* dst=cn<16?out:cn<32?outB:outC;dst[(y*ow+x)*16+cn%16]=__float2half_rn(v);}
+    else out[ix]=__float2half_rn(v);
+   }
+  }
+ }
+ if(ID<=10){
+  __syncthreads();
+  for(int i=t;i<TX*TY/4*NC;i+=THREADS){int n=i%NC,pos=i/NC,x=pos%(TX/2),y=pos/(TX/2),s=(y*2*TX+x*2)*NC+n;
+   float v=hr(__half2float(pool[s])+__half2float(pool[s+NC]));v=hr(v+__half2float(pool[s+TX*NC]));v=hr(v+__half2float(pool[s+(TX+1)*NC]));
+   int ox=blockIdx.x*(TX/2)+x,oy=blockIdx.y*(TY/2)+y;if(ox<ow&&oy<oh)out[(oy*ow+ox)*NC+n]=__float2half_rn(v*.25f);
+  }
+ }
+}
+

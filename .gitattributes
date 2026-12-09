@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Unified-diff context lines intentionally begin with a space before indentation.
+*.patch -whitespace
+# Frozen CUDA/header snapshots retain their historical trailing blank lines.
+tools/sources/** whitespace=-blank-at-eof

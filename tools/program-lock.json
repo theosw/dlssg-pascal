@@ -1,0 +1,1086 @@
+{
+  "format": "dlssg-pascal-c10-lock-v1",
+  "provider": {
+    "version": "310.9.1",
+    "sha256": "ff6e90eb78b827927dff5b4ecc6b1c870c2e9bca29ed9f48c7d348cc9e170b82",
+    "bytes": 7460976
+  },
+  "manifest_sha256": "43c0a4393039b6256446e980a818d8e67f7bd0036a69a38fc542a1e1ff6454bd",
+  "manifest_ptx": ["5", "6", "7", "9"],
+  "pack": {
+    "sha256": "e959cae6e24e5f980721eafa78cd70873ba9670092cc4af6fca079b898ad768a",
+    "bytes": 821348
+  },
+  "programs": {
+    "0": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block0_conv_bot1_hf_kernel"
+      ],
+      "cubin_sha256": "f19fb68adb54cb4425e197641c41d71fbcd7ae7f73b00cc644fefa2ff36bb948",
+      "rva": 1628704,
+      "bytes": 6976,
+      "ptx_sha256": "bb295466e3908f71b6e4ded18557658108c86d13ba16353e533714a5a4624bbe",
+      "source": "tools/sources/program-0/best-0.cu",
+      "flags": [
+        "-DNCH=32",
+        "-DID=0",
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=128"
+      ],
+      "origin": "hillclimb/lanes/dl2b0/round2/best-0.cu",
+      "lane": "dl2b0/round2"
+    },
+    "1": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "k_initial_merge"
+      ],
+      "cubin_sha256": "09358171a26243c93b106b29e526cdb4b8f3b645d1d05327e0ccca688a12c2be",
+      "rva": 1842272,
+      "bytes": 912,
+      "ptx_sha256": null
+    },
+    "2": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block0_convPre_kernel"
+      ],
+      "cubin_sha256": "b62dead01d03220802dff2015f509a4dce39afbe66b4808f281f5000c850ee60",
+      "rva": 1843184,
+      "bytes": 4192,
+      "ptx_sha256": "1a7d48cd22a8db17d9f3e1624cb6bb4c5c205358c6b3822bbd26521df2dcce4d",
+      "source": "tools/sources/program-2/best-2.cu",
+      "flags": [
+        "-DNCH=32",
+        "-DID=2",
+        "-DTX=16",
+        "-DTY=16",
+        "-DTHREADS=256"
+      ],
+      "origin": "hillclimb/lanes/dl2b0/round2/best-2.cu",
+      "lane": "dl2b0/round2"
+    },
+    "3": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block0_conv0_c8_kernel"
+      ],
+      "cubin_sha256": "f20742b49c4722fb7d8514ff8d9b2c9c1ec2a3b66e5bd434ae971bce791e19b7",
+      "rva": 1847376,
+      "bytes": 5384,
+      "ptx_sha256": "3890085d5a24da64425570bc24f67686f1fc247dd4f1f657af6df102849ce915",
+      "source": "tools/sources/program-3/best-3.cu",
+      "flags": [
+        "-DNCH=32",
+        "-DID=3",
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=128"
+      ],
+      "origin": "hillclimb/lanes/dl2b0/round2/best-3.cu",
+      "lane": "dl2b0/round2"
+    },
+    "4": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block0_conv1_kernel"
+      ],
+      "cubin_sha256": "cc6749281a4088a681c2f97a75f5e4fdd405c09ec7ca036042361bbf6670088a",
+      "rva": 1852768,
+      "bytes": 5240,
+      "ptx_sha256": "e6f4f783e5be08991ba8abecdd6dc74c361c423face66fd1cf9b0f0ab2017f09",
+      "source": "tools/sources/program-4/best-4.cu",
+      "flags": [
+        "-DNCH=32",
+        "-DID=4",
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=128"
+      ],
+      "origin": "hillclimb/lanes/dl2b0/round2/best-4.cu",
+      "lane": "dl2b0/round2"
+    },
+    "5": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block0_conv2_kernel"
+      ],
+      "cubin_sha256": "fcf6b85b1f8ba6c6281cfb0fc27e721a4e30c465ba72f0b231eaf2dc4b576022",
+      "rva": 1858016,
+      "bytes": 5352,
+      "ptx_sha256": "1962e1b3c569cca0fe39c76778a1c47715096d2ba26919c26b388debb94f1f02",
+      "source": "tools/sources/program-5/source.cu",
+      "flags": [
+        "-DID=5",
+        "-DTX=16",
+        "-DTY=4",
+        "-DTHREADS=256",
+        "-DNC=64",
+        "-DKB=8",
+        "-DCP=4",
+        "-DKU=1",
+        "-DNCH=64"
+      ],
+      "origin": "hillclimb/lanes/dl2/round3/best/sources/5/source.cu",
+      "lane": "dl2/round3"
+    },
+    "6": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block0_conv_bot0_hf_kernel"
+      ],
+      "cubin_sha256": "ef83c7a7d952cfb43949f03791dc1b2e77e3cccb9febb80c9aab191b15f87126",
+      "rva": 1863376,
+      "bytes": 4840,
+      "ptx_sha256": "2ac88dd8a0660dcac18d657a0f7b79d5322f48bfba02c8bc1b9cf17746f88afc",
+      "source": "tools/sources/program-6/source.cu",
+      "flags": [
+        "-DID=6",
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=256",
+        "-DNC=96",
+        "-DKB=4",
+        "-DCP=6",
+        "-DKU=1"
+      ],
+      "origin": "hillclimb/lanes/dl2/round3/best/sources/6/source.cu",
+      "lane": "dl2/round3"
+    },
+    "7": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_upsample_hf_kernel"
+      ],
+      "cubin_sha256": "d6f4ff7932da29e1015de865680e6f4db1e12fb1997baaa7163c66e706e223fa",
+      "rva": 1868224,
+      "bytes": 2112,
+      "ptx_sha256": "bc9b6819c666e1a0e80ebe7c6cc535cd573536c292e5844a02407dede46b40c5",
+      "source": "tools/sources/program-7/source.cu",
+      "flags": [
+        "-DID=7",
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=128",
+        "-DNC=32",
+        "-DKB=8",
+        "-DCP=1",
+        "-DKU=1"
+      ],
+      "origin": "hillclimb/lanes/dl2/round3/best/sources/7/source.cu",
+      "lane": "dl2/round3"
+    },
+    "8": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "k_central_block_original",
+        "k_central_block"
+      ],
+      "cubin_sha256": "5b9a89efeda063d547ce7698f062348afc9f920859181595721fb886dc3137ed",
+      "rva": 1870336,
+      "bytes": 5752,
+      "ptx_sha256": null
+    },
+    "9": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block1_conv0_kernel"
+      ],
+      "cubin_sha256": "808cd16cdcf079db796349f7a41c12e9f5e4382892ef0c81bde8626d497bd56d",
+      "rva": 1876096,
+      "bytes": 5096,
+      "ptx_sha256": "603424b56baf34f73bf3c11f684f1a9f766659383b6bf400ad2f681bb6c063cb",
+      "source": "tools/sources/program-9/source.cu",
+      "flags": [
+        "-DID=9",
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=128",
+        "-DNC=16",
+        "-DKB=6",
+        "-DCP=2",
+        "-DKU=1"
+      ],
+      "origin": "hillclimb/lanes/dl2/round3/best/sources/9/source.cu",
+      "lane": "dl2/round3"
+    },
+    "10": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block1_conv1_kernel"
+      ],
+      "cubin_sha256": "f1cdb8ab199958eee6fa6f2d76b2270c29c95f9322754783b841a680ba2cfcc7",
+      "rva": 1881200,
+      "bytes": 4192,
+      "ptx_sha256": "5587176ce524c4f6c9dcbc1577735dbe7d7e79cdbdeb9bb67205bf1bdafc83ee",
+      "source": "tools/sources/program-10/native-10.cu",
+      "flags": [
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=128",
+        "-DC13=4",
+        "-DKU=4",
+        "-DACC32=1",
+        "-DINTERP32=1",
+        "-DEP32=1",
+        "-DAHALF=2",
+        "-DCP=8"
+      ],
+      "origin": "hillclimb/lanes/dl2b1/round2/best/sources/10/native-10.cu",
+      "lane": "dl2b1/round2"
+    },
+    "11": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block1_conv2_kernel"
+      ],
+      "cubin_sha256": "e8e8e77670be3a93506e5f472f86a69d170d425f4776782051a1a3fb70d7f2fb",
+      "rva": 1885392,
+      "bytes": 4896,
+      "ptx_sha256": "6f4e62744e47ebc60c5105dd2564310aecbe37469a99a36b2334fa73ea36d682",
+      "source": "tools/sources/program-11/native-11.cu",
+      "flags": [
+        "-DTX=20",
+        "-DTY=8",
+        "-DTHREADS=128",
+        "-DC13=4",
+        "-DWB=3",
+        "-DACC32=1",
+        "-DINTERP32=1",
+        "-DEP32=1",
+        "-DAHALF=2",
+        "-DKU=4",
+        "-DCP=8"
+      ],
+      "origin": "hillclimb/lanes/dl2b1/round2/best/sources/11/native-11.cu",
+      "lane": "dl2b1/round2"
+    },
+    "12": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block1_conv_bot0_hf_kernel"
+      ],
+      "cubin_sha256": "dccfd848d6d5961f7cdaece66c22afe1fa9556082ac172d89702efb69694caff",
+      "rva": 1890288,
+      "bytes": 5264,
+      "ptx_sha256": "6bd938d256e68bc1f1745d8b301b7d1abc2438dc1d5c06e53af543d83c67bf4f",
+      "source": "tools/sources/program-12/native-12.cu",
+      "flags": [
+        "-DTX=16",
+        "-DTY=8",
+        "-DTHREADS=128",
+        "-DC13=4",
+        "-DC12=48",
+        "-DACC32=1",
+        "-DINTERP32=1",
+        "-DEP32=1",
+        "-DCP=6",
+        "-DKU=8",
+        "-DAHALF=2"
+      ],
+      "origin": "hillclimb/lanes/dl2b1/round2/best/sources/12/native-12.cu",
+      "lane": "dl2b1/round2"
+    },
+    "13": {
+      "category": "native-cuda",
+      "entries": [
+        "custom_block1_conv_bot1_hf_kernel"
+      ],
+      "cubin_sha256": "e1c8da6f8d611b6971f0242a170823c9faf97e204a18f6f18073a020a2c1e134",
+      "rva": 1895552,
+      "bytes": 6224,
+      "ptx_sha256": "3dcafa5344246b996bc858926f9796d3bd6167830702a027b9c1ce8fff656e29",
+      "source": "tools/sources/program-13/native-13.cu",
+      "flags": [
+        "-DTX=32",
+        "-DTY=8",
+        "-DTHREADS=256",
+        "-DC13=4",
+        "-DWB=9",
+        "-DACC32=1",
+        "-DINTERP32=1",
+        "-DEP32=1",
+        "-DBRANCH13=1",
+        "-DAHALF=2"
+      ],
+      "origin": "hillclimb/lanes/dl2b1/round2/best/sources/13/native-13.cu",
+      "lane": "dl2b1/round2"
+    },
+    "14": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "b2a776a63a722a1d98d81007e548d0c5452f1e49073e5e3ecd53252003fc28f3",
+      "rva": 1901776,
+      "bytes": 11328,
+      "ptx_sha256": "525cb2f62ac43c64093fc60ca553efaa34a3adf0c9cca44ef34ad6476509e5d4",
+      "source": "tools/sources/program-14/conv1vector.cu",
+      "flags": [
+        "-DCI=256",
+        "-DCO=128",
+        "-DTX=8",
+        "-DTY=8",
+        "-DNC=32",
+        "-DTHREADS=128",
+        "-DACT=1"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/conv1vector.cu",
+      "lane": "dl1/round2"
+    },
+    "15": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "3eea28bf4e2105d4b2474597d6744957ddc4390c6779080f9920863cd943bb24",
+      "rva": 2076928,
+      "bytes": 6088,
+      "ptx_sha256": "7abec4eb2fd52c2430fa617da2551b0d98e0e4411c903d6ff1d6fd17db524eb0",
+      "source": "tools/sources/program-15/conv1vector.cu",
+      "flags": [
+        "-DCI=64",
+        "-DCO=64",
+        "-DTX=16",
+        "-DTY=4",
+        "-DNC=32",
+        "-DTHREADS=128",
+        "-DACT=1"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/conv1vector.cu",
+      "lane": "dl1/round2"
+    },
+    "16": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "71b5cbbcd8f6f6f43f269ac3e0f822b86f1dfd7e7510a56ef5c22ae1ebc21671",
+      "rva": 3263552,
+      "bytes": 11168,
+      "ptx_sha256": "09c96be976ec78aa9e14b165c7c149c6893628403f8d1298fc92cba76f806564",
+      "source": "tools/sources/program-16/16.cu",
+      "flags": [
+        "-DCI=64",
+        "-DCO=128",
+        "-DNTX=8",
+        "-DNTY=4"
+      ],
+      "origin": "hillclimb/lanes/dl1/round3/best/16.cu",
+      "lane": "dl1/round3"
+    },
+    "17": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "k_upscale"
+      ],
+      "cubin_sha256": "b42f5aedfc0c03e76f72d028a62e092674000c2adf82d7083d25838a2c10b084",
+      "rva": 5030384,
+      "bytes": 2296,
+      "ptx_sha256": null
+    },
+    "18": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "k_element_wise"
+      ],
+      "cubin_sha256": "8575658460818471fd84a4dede31f4d9a6ee09a82fc5685d765757983c3b8bd6",
+      "rva": 5909696,
+      "bytes": 2144,
+      "ptx_sha256": null
+    },
+    "19": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "b3b79272ef184bb174e293b07a4136f188915284d5a3a4cb89842cad8a02590d",
+      "rva": 5993344,
+      "bytes": 4840,
+      "ptx_sha256": "c08c2f94dc47833c0464d378f2af99f705348ab1dcbcf7bdbcdc92ca32c78512",
+      "source": "tools/sources/program-19/conv1vector.cu",
+      "flags": [
+        "-DCI=32",
+        "-DCO=32",
+        "-DTX=16",
+        "-DTY=4",
+        "-DNC=32",
+        "-DTHREADS=128",
+        "-DACT=1"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/conv1vector.cu",
+      "lane": "dl1/round2"
+    },
+    "20": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "f099b5298adc53d215eaf96119d0ed52e34b9c5be1c06105475887668f7c3d68",
+      "rva": 6248832,
+      "bytes": 3912,
+      "ptx_sha256": "048e19675b28a2a5a4ac1f97da00fc62465c9599e96923f8b8e3b1075096730a",
+      "source": "tools/sources/program-20/conv1vector.cu",
+      "flags": [
+        "-DCI=32",
+        "-DCO=16",
+        "-DTX=32",
+        "-DTY=4",
+        "-DNC=16",
+        "-DTHREADS=128",
+        "-DACT=0"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/conv1vector.cu",
+      "lane": "dl1/round2"
+    },
+    "21": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "312ba2c4019b873a6901a588f92a4588d78c277943fe16e9af1c72688975f1ce",
+      "rva": 6461440,
+      "bytes": 16512,
+      "ptx_sha256": "01eb393f15b5af3d36ed52d2c1eee946a356a8a69a341d55df3a3b7e52a383a8",
+      "source": "tools/sources/program-21/21.cu",
+      "flags": [
+        "-DCI=48",
+        "-DCO=32",
+        "-DNTX=8",
+        "-DNTY=4"
+      ],
+      "origin": "hillclimb/lanes/dl1/round3/best/21.cu",
+      "lane": "dl1/round3"
+    },
+    "22": {
+      "category": "native-cuda",
+      "entries": [
+        "k_pooling"
+      ],
+      "cubin_sha256": "409f09cbdbc50226f16dec90a2d319a477f7bbb5df99100b7f0fb7b4557c6a46",
+      "rva": 6477952,
+      "bytes": 2032,
+      "ptx_sha256": "d6725a252bf48bd9de53963ce93fa32ce0bf829e4ce20ec08375c9d2c68e7135",
+      "source": "tools/sources/program-22/pool.cu",
+      "flags": [],
+      "origin": "hillclimb/lanes/dl1conv/pool.cu",
+      "lane": "dl1conv"
+    },
+    "23": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "ac8cfccc2ca4c1449db0da6315392ac3639f8d183b744c7a4f7036bc8c9fa13a",
+      "rva": 6479984,
+      "bytes": 4952,
+      "ptx_sha256": "802247d9a5bd5998c38a381781b1d42b7b8ad86bda65742aa5126f9aa24303b3",
+      "source": "tools/sources/program-23/conv1vector.cu",
+      "flags": [
+        "-DCI=32",
+        "-DCO=64",
+        "-DTX=16",
+        "-DTY=4",
+        "-DNC=32",
+        "-DTHREADS=128",
+        "-DACT=1"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/conv1vector.cu",
+      "lane": "dl1/round2"
+    },
+    "24": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "fddcf905ec06b3ba2cbad4a9a08cf59bef7bd992b9b776da270b0ad320ed5ace",
+      "rva": 6484944,
+      "bytes": 19424,
+      "ptx_sha256": "dd230a8d40691c5a88b7741c3ebe2a762265e646581d14e02c641cb888b3355e",
+      "source": "tools/sources/program-24/conv1vec.cu",
+      "flags": [
+        "-DCI=512",
+        "-DCO=256",
+        "-DACT=1",
+        "-DTX=8",
+        "-DTY=4",
+        "-DTHREADS=128",
+        "-DNC=32"
+      ],
+      "origin": "hillclimb/lanes/dl1conv/conv1vec.cu",
+      "lane": "dl1conv"
+    },
+    "25": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "0141a181738a9829cc2a1480bc6ef241c0be55de6f42c2b282ef441399d8105b",
+      "rva": 6504368,
+      "bytes": 11416,
+      "ptx_sha256": "a335570b51cb80f0753d1c09c1c554692635ac5bd7488ebe5a5aa2205f252b9a",
+      "source": "tools/sources/program-25/25.cu",
+      "flags": [
+        "-DCI=128",
+        "-DCO=128",
+        "-DNTX=8",
+        "-DNTY=4"
+      ],
+      "origin": "hillclimb/lanes/dl1/round3/best/25.cu",
+      "lane": "dl1/round3"
+    },
+    "26": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "60af5bbeac4abe3e2e6e6e7746fbeee820a06b550ef60df28f8ab613c5383aca",
+      "rva": 6515792,
+      "bytes": 14752,
+      "ptx_sha256": "373d0918386d2114b111624a954fbf8ffb5fe631413f6d94603b0db785bc0770",
+      "source": "tools/sources/program-26/26.cu",
+      "flags": [
+        "-DCI=128",
+        "-DCO=256",
+        "-DNTX=8",
+        "-DNTY=2",
+        "-DNC=64",
+        "-DKC=4"
+      ],
+      "origin": "hillclimb/lanes/dl1/round3/best/26.cu",
+      "lane": "dl1/round3"
+    },
+    "27": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "0b2fcb3f9102191764efbc2fd2cebf796147020ec18508d325400d2537c89eeb",
+      "rva": 6530544,
+      "bytes": 11328,
+      "ptx_sha256": "c58f46b98edb5a9285e4c07c29c30c07795a0d15d6c2d1a97aa62f995dd6cf8f",
+      "source": "tools/sources/program-27/conv1vec.cu",
+      "flags": [
+        "-DCI=256",
+        "-DCO=512",
+        "-DACT=1",
+        "-DTX=8",
+        "-DTY=4",
+        "-DTHREADS=128",
+        "-DNC=32"
+      ],
+      "origin": "hillclimb/lanes/dl1conv/conv1vec.cu",
+      "lane": "dl1conv"
+    },
+    "28": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "k_upscale"
+      ],
+      "cubin_sha256": "d9cea9c215bcdb313b3c605d0a7c50d2a95e7ebdfc837eedd72c69e1ec798d3f",
+      "rva": 6541872,
+      "bytes": 2296,
+      "ptx_sha256": null
+    },
+    "29": {
+      "category": "native-cuda",
+      "entries": [
+        "k_element_wise"
+      ],
+      "cubin_sha256": "54bf56c3c5ba6fdeec1b02104d2db84fbc2eba32e0709c8305f8ca1193d3dad4",
+      "rva": 6544176,
+      "bytes": 2152,
+      "ptx_sha256": "9a2a53afde6e70e1c49829c2dc3702191f568becff28294da94d674cbd1fb24f",
+      "source": "tools/sources/program-29/element.cu",
+      "flags": [
+        "-DCHANNELS=256"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/element.cu",
+      "lane": "dl1/round2"
+    },
+    "30": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "d768ab9771eef35d1c0ca831013b5f4147afce06604fd351b2771117728a5e3d",
+      "rva": 6546336,
+      "bytes": 11320,
+      "ptx_sha256": "175aae27a31a90b729a6e313d62faaebca71f9fe537835680b384fbecc268a90",
+      "source": "tools/sources/program-30/conv1vec.cu",
+      "flags": [
+        "-DCI=256",
+        "-DCO=256",
+        "-DACT=1",
+        "-DTX=16",
+        "-DTY=4",
+        "-DTHREADS=128"
+      ],
+      "origin": "hillclimb/lanes/dl1conv/conv1vec.cu",
+      "lane": "dl1conv"
+    },
+    "31": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "k_upscale"
+      ],
+      "cubin_sha256": "e28e76d5298756a7b2ee615d50740090d5e601a074dc14db3914cccfaeef982a",
+      "rva": 6557664,
+      "bytes": 2296,
+      "ptx_sha256": null
+    },
+    "32": {
+      "category": "native-cuda",
+      "entries": [
+        "k_element_wise"
+      ],
+      "cubin_sha256": "54bf56c3c5ba6fdeec1b02104d2db84fbc2eba32e0709c8305f8ca1193d3dad4",
+      "rva": 6559968,
+      "bytes": 2152,
+      "ptx_sha256": "9a2a53afde6e70e1c49829c2dc3702191f568becff28294da94d674cbd1fb24f",
+      "source": "tools/sources/program-32/element.cu",
+      "flags": [
+        "-DCHANNELS=128"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/element.cu",
+      "lane": "dl1/round2"
+    },
+    "33": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "03a63e89855659016e0461b1da23681299362b443cedd5cd98df0e4c7aa4a0cb",
+      "rva": 6562128,
+      "bytes": 7368,
+      "ptx_sha256": "1ea014d1be30759e1540f82061f09202fa7de18722846c2aa6f00ffc18bc72c9",
+      "source": "tools/sources/program-33/conv1vec.cu",
+      "flags": [
+        "-DCI=128",
+        "-DCO=128",
+        "-DACT=1",
+        "-DTX=16",
+        "-DTY=4",
+        "-DTHREADS=128",
+        "-DNC=32"
+      ],
+      "origin": "hillclimb/lanes/dl1conv/conv1vec.cu",
+      "lane": "dl1conv"
+    },
+    "34": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "9c7138630b8e7ca8685141b7bdb9bd82839d2b04fb8e61282761f7ee330ef24b",
+      "rva": 6569504,
+      "bytes": 8440,
+      "ptx_sha256": "574df204c9031f009e87118d5710888ecc4680bf886ab58212266e0528f1a86c",
+      "source": "tools/sources/program-34/conv1vector.cu",
+      "flags": [
+        "-DCI=128",
+        "-DCO=128",
+        "-DTX=16",
+        "-DTY=4",
+        "-DNC=32",
+        "-DTHREADS=128",
+        "-DACT=1"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/conv1vector.cu",
+      "lane": "dl1/round2"
+    },
+    "35": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "eeba2d58964490780c6e16d44d74f216f1f16362247142927464ab42cc10e0af",
+      "rva": 6577952,
+      "bytes": 8496,
+      "ptx_sha256": "2b146f075c671e2cfb8f95d225d82bdea0e8bc14a76c22e22f8014718ee48a67",
+      "source": "tools/sources/program-35/conv1vec.cu",
+      "flags": [
+        "-DCI=128",
+        "-DCO=64",
+        "-DACT=1",
+        "-DTX=16",
+        "-DTY=4",
+        "-DTHREADS=128",
+        "-DNC=32"
+      ],
+      "origin": "hillclimb/lanes/dl1conv/conv1vec.cu",
+      "lane": "dl1conv"
+    },
+    "36": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "k_upscale"
+      ],
+      "cubin_sha256": "256ce7847224d33fc940728b729995d8aec898cafc16cb599736e1e7e3f13ebe",
+      "rva": 6586448,
+      "bytes": 2296,
+      "ptx_sha256": null
+    },
+    "37": {
+      "category": "native-cuda",
+      "entries": [
+        "k_element_wise"
+      ],
+      "cubin_sha256": "54bf56c3c5ba6fdeec1b02104d2db84fbc2eba32e0709c8305f8ca1193d3dad4",
+      "rva": 6588752,
+      "bytes": 2152,
+      "ptx_sha256": "9a2a53afde6e70e1c49829c2dc3702191f568becff28294da94d674cbd1fb24f",
+      "source": "tools/sources/program-37/element.cu",
+      "flags": [
+        "-DCHANNELS=64"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/element.cu",
+      "lane": "dl1/round2"
+    },
+    "38": {
+      "category": "native-cuda",
+      "entries": [
+        "k_conv_fp16_nhwc"
+      ],
+      "cubin_sha256": "3db8277e4ca305e5fb92ff7f53912ca1e14b18387d88a0215d67d8c59fa5e46d",
+      "rva": 6590912,
+      "bytes": 5992,
+      "ptx_sha256": "85103940b4abe770869d9a0ff14be1f3ce5ac937e39dd98866c01d1523851f5b",
+      "source": "tools/sources/program-38/conv1vector.cu",
+      "flags": [
+        "-DCI=64",
+        "-DCO=32",
+        "-DTX=16",
+        "-DTY=4",
+        "-DNC=32",
+        "-DTHREADS=128",
+        "-DACT=1"
+      ],
+      "origin": "hillclimb/lanes/dl1/round2/conv1vector.cu",
+      "lane": "dl1/round2"
+    },
+    "39": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_BlendCandidatesFused"
+      ],
+      "cubin_sha256": "cd1917d8bd358820e721e8d20bdfa48440be00db79a1943aaf1a91bfaa0d516e",
+      "rva": 6772528,
+      "bytes": 44040,
+      "ptx_sha256": null
+    },
+    "40": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_Copy4Channel"
+      ],
+      "cubin_sha256": "648ab08d699dc9b8ca4d3864801ae8115d8ec33ea5dc1f7a1220a3662cdbd062",
+      "rva": 6816576,
+      "bytes": 4528,
+      "ptx_sha256": null
+    },
+    "41": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_DetectMenus"
+      ],
+      "cubin_sha256": "d4e824bbbf0891408bc25c680b7ba3012603b247dfc6fbd7309f2416a54c4da9",
+      "rva": 6821120,
+      "bytes": 10832,
+      "ptx_sha256": null
+    },
+    "42": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_DetectMenusHudless"
+      ],
+      "cubin_sha256": "9e809f29eb3fbb63bc87cc1d0162b964fcbaba3102eb517b02a26771297ea863",
+      "rva": 6831968,
+      "bytes": 13288,
+      "ptx_sha256": null
+    },
+    "43": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_Distortion"
+      ],
+      "cubin_sha256": "c4053ea8c6dc93b815104e10b40cedc098841e830b1a5f8a2d65ac8c1d8b26bf",
+      "rva": 6845264,
+      "bytes": 6208,
+      "ptx_sha256": null
+    },
+    "44": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_DownsampleDistortion"
+      ],
+      "cubin_sha256": "95037820816c5e16dcdbc382f8300cfa1d59627d7820df8a332cc83230a1f9c9",
+      "rva": 6851488,
+      "bytes": 6144,
+      "ptx_sha256": null
+    },
+    "45": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_DownsampleRGBAndEstimateUIFused"
+      ],
+      "cubin_sha256": "f04523bb83eafb983e6050f444cc3269299fa98a1e9f92c560c1aaf55adc1eeb",
+      "rva": 6857648,
+      "bytes": 54240,
+      "ptx_sha256": null
+    },
+    "46": {
+      "category": "lowered-nvidia-transform",
+      "entries": [
+        "Kernel_EstimateIntermMvecsScatter"
+      ],
+      "cubin_sha256": "ab61c59978f1a4a3862be7b05282f2d9906a1200cfc012b47cd9c4bc3cac0730",
+      "rva": 6911904,
+      "bytes": 98704,
+      "ptx_sha256": null
+    },
+    "47": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_EstimatePrev2CurrScatter"
+      ],
+      "cubin_sha256": "fb4169014524087edb06e02848a92bef9939915a2aa7bd129b8033aae2b58cd5",
+      "rva": 7010624,
+      "bytes": 13256,
+      "ptx_sha256": null
+    },
+    "48": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_MenuDetectionOutput"
+      ],
+      "cubin_sha256": "b67c9ed6fca9e4516fa295761040ee2098a6ee03fca883cd65a7aab0e1885dff",
+      "rva": 7023888,
+      "bytes": 11744,
+      "ptx_sha256": null
+    },
+    "49": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_InitMvecQualityMask"
+      ],
+      "cubin_sha256": "abfc5a67cff5ca778823208856a9a8b531ca2f9ae9a6471b7f145a6f51ea0907",
+      "rva": 7035648,
+      "bytes": 4744,
+      "ptx_sha256": null
+    },
+    "50": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_InputMvecProcessing"
+      ],
+      "cubin_sha256": "0e8a48375752236ba59a2d5ee987fdc2ece3913976c9ed286897a039803f1226",
+      "rva": 7040400,
+      "bytes": 12792,
+      "ptx_sha256": null
+    },
+    "51": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_Scatter3d"
+      ],
+      "cubin_sha256": "cf8978547d271daf16001b71e64829fbd215de5cabac8c43d186918ca52b4f51",
+      "rva": 7053200,
+      "bytes": 6640,
+      "ptx_sha256": null
+    },
+    "52": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_DL1Net_Input"
+      ],
+      "cubin_sha256": "c2735f8b98b54621f54259b6bba9a833ab31442d31e18390ed8b719b1383a724",
+      "rva": 7059856,
+      "bytes": 14592,
+      "ptx_sha256": null
+    },
+    "53": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_DL1Net_Output"
+      ],
+      "cubin_sha256": "8bf16f65c91aeba5dafc00f27afbc8135d996ab9b93714a5efcc466119bf655e",
+      "rva": 7074464,
+      "bytes": 9208,
+      "ptx_sha256": null
+    },
+    "54": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_WarpBlendingWeights"
+      ],
+      "cubin_sha256": "3af17ee0f61bf2db8ae879e91f9c674b1ab12bc1ecdbd6bd307c84a377086976",
+      "rva": 7083680,
+      "bytes": 7704,
+      "ptx_sha256": null
+    },
+    "55": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_ZeroBuffer"
+      ],
+      "cubin_sha256": "cfa46476de4106e6715d430062324c76c008b0847305ff64ff38082a8d554b21",
+      "rva": 7091392,
+      "bytes": 4032,
+      "ptx_sha256": null
+    },
+    "56": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_Prev2CurrUnpackPull"
+      ],
+      "cubin_sha256": "33ca60cc5d892d3bb3b9edd8524bc5d2fe61abdde85802afd2fe82fe409af276",
+      "rva": 7095440,
+      "bytes": 38624,
+      "ptx_sha256": null
+    },
+    "57": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_Prev2CurrPullMiddle"
+      ],
+      "cubin_sha256": "610ed0b2fe439ef811df1aa1ad1e5e224bc9784cf44b560a5b674445f1b6e931",
+      "rva": 7134080,
+      "bytes": 15280,
+      "ptx_sha256": null
+    },
+    "58": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_Prev2CurrPush"
+      ],
+      "cubin_sha256": "172ecd1864d7b1633ab756dd40d50607b1a79b835399697bc85e014c48ca36f5",
+      "rva": 7149376,
+      "bytes": 56624,
+      "ptx_sha256": null
+    },
+    "59": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_Prev2CurrPushFine"
+      ],
+      "cubin_sha256": "7fd2145f05b47870a956fdc3b1fbed7c9e1fc36cff2758a0fc4c68f9d7f0e6f3",
+      "rva": 7206016,
+      "bytes": 26040,
+      "ptx_sha256": null
+    },
+    "60": {
+      "category": "lowered-nvidia-transform",
+      "entries": [
+        "Kernel_OutputPull"
+      ],
+      "cubin_sha256": "dc0433578a8add3251037d1485d2cb84f8b2c1a3ba8d7407c5374a0675631747",
+      "rva": 7232064,
+      "bytes": 34072,
+      "ptx_sha256": null
+    },
+    "61": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_OutputPullMiddle"
+      ],
+      "cubin_sha256": "08a49773572fb3ed0338cec85369132af6cf405c1ea3854c0d902cc40a9bb940",
+      "rva": 7266144,
+      "bytes": 15280,
+      "ptx_sha256": null
+    },
+    "62": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_OutputPush"
+      ],
+      "cubin_sha256": "a4cd70903c0338791817192ffc4fec7ed118aa017a9350bf64bb86618c13ac8a",
+      "rva": 7281440,
+      "bytes": 57936,
+      "ptx_sha256": null
+    },
+    "63": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_OutputPushFine"
+      ],
+      "cubin_sha256": "9c86d1859c239fb8bb022cb9ed372f204a8cc8aec26466134e76bb30d03fa90e",
+      "rva": 7339392,
+      "bytes": 26168,
+      "ptx_sha256": null
+    },
+    "64": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "cuda_font_kernel"
+      ],
+      "cubin_sha256": "d1c9f60e880d465c968fe7b6a7d7b9a644c41f260c0a5ad9c57cf5375d30a4ad",
+      "rva": 7365568,
+      "bytes": 6752,
+      "ptx_sha256": null
+    },
+    "65": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "cuda_capture_kernel"
+      ],
+      "cubin_sha256": "063909b71026572faa96e7dff3ceaa5b8f565fd6e5ff764cd12a2da2d71c02e6",
+      "rva": 7372336,
+      "bytes": 6736,
+      "ptx_sha256": null
+    },
+    "66": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "cuda_capture_output_exposure_scale_kernel"
+      ],
+      "cubin_sha256": "3de7fb633a723ca887d0d7bc3857c723df3f7552734acd1d964b296589d015ee",
+      "rva": 7379088,
+      "bytes": 7800,
+      "ptx_sha256": null
+    },
+    "67": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "cuda_capture_mv_dilate_kernel"
+      ],
+      "cubin_sha256": "4820e4dd079ef776a1c4bc03fb8f9c671475dad1206a3a643d0c8c78e552d319",
+      "rva": 7386896,
+      "bytes": 10008,
+      "ptx_sha256": null
+    },
+    "68": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "cuda_capture_buffer_as_texture"
+      ],
+      "cubin_sha256": "518ac3f9fed51cc2a9acc99911c297ea7b1227e2e87d71aa08399d03c0688d0c",
+      "rva": 7396912,
+      "bytes": 7440,
+      "ptx_sha256": null
+    },
+    "69": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "cuda_clear_view_kernel"
+      ],
+      "cubin_sha256": "e6e0853f1764c502b9edb8f37dd87a4d4c57d809d640fc85168cb7a86a2ca62d",
+      "rva": 7404368,
+      "bytes": 4568,
+      "ptx_sha256": null
+    },
+    "temporal-final": {
+      "category": "lowered-nvidia",
+      "entries": [
+        "Kernel_EstimateIntermMvecsScatter"
+      ],
+      "cubin_sha256": "1aad3bfe7533b42a41539a630baf58dfbd47b0bd241ad9e9324809562789f149",
+      "rva": null,
+      "bytes": null,
+      "ptx_sha256": null
+    }
+  },
+  "externalInputs": []
+}

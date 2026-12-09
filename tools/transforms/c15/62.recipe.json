@@ -1,0 +1,174 @@
+{
+  "base_sha256": "565068f04998c31a1b331519b0cf5c034ceb659faec4763400018600af7f7d1e",
+  "result_sha256": "d7a0c670282f4b5d1ff1c792250becc65e79b50e1e4dc5fef32d217d04e1adce",
+  "ops": [
+    {
+      "copy": [
+        0,
+        47358
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": "{ .reg .b32 x,y,bx,by,w,h,n,local,idx,t,bits,shift; .reg .b64 l4,off;\n.reg .pred small,large,known,read,good,all;\nsetp.eq.u32 small,%r44,480; setp.eq.and.u32 small,%r45,270,small;\nsetp.eq.u32 large,%r44,320; setp.eq.and.u32 large,%r45,180,large;\nor.pred known,small,large; setp.eq.and.u32 known,%r41,0,known;\nselp.b64 l4,%rd5,%rd4,small; setp.ne.and.u64 known,l4,0,known; @!known bra COVERAGE_ORIGINAL;\nselp.u32 shift,2,3,small; shl.b32 n,1,shift; sub.u32 local,n,1;\nmov.u32 t,%tid.x; and.b32 x,t,local; shr.u32 y,t,shift; setp.lt.u32 read,y,n;\nmov.u32 bx,%ctaid.x; mov.u32 by,%ctaid.y; mad.lo.u32 x,bx,n,x; mad.lo.u32 y,by,n,y;\nselp.u32 w,120,160,small; selp.u32 h,68,90,small;\nsetp.lt.and.u32 read,x,w,read; setp.lt.and.u32 read,y,h,read;\nmad.lo.u32 idx,y,w,x; mul.wide.u32 off,idx,8; add.u64 l4,l4,off; mov.u32 bits,0x3c000000;\n@read ld.global.u32 bits,[l4+4]; shr.u32 bits,bits,16; setp.eq.u32 good,bits,15360;\nbar.red.and.pred all,0,good; @all ret;\nCOVERAGE_ORIGINAL:\n"
+    },
+    {
+      "copy": [
+        27596,
+        2
+      ]
+    },
+    {
+      "add": "{ .reg .pred surface,valid,needed,dirty,any; .reg .b32 t,x,y,bx,by,a,b,alpha,idx,exp0,exp1;\n  .reg .b64 addr,off;\n  setp.ne.u32 surface,%r41,0; @surface bra PUSH_GENERAL;\n  mov.u32 t,%tid.x; and.b32 x,t,15; shr.u32 y,t,4;\n  mov.u32 bx,%ctaid.x; mov.u32 by,%ctaid.y;\n  mad.lo.u32 x,bx,16,x; mad.lo.u32 y,by,16,y;\n  setp.lt.u32 valid,x,%r44; setp.lt.and.u32 valid,y,%r45,valid;\n  mov.u32 a,0; mov.u32 b,0; mad.lo.u32 idx,y,%r44,x;\n  cvta.to.global.u64 addr,%rd3; mul.wide.u32 off,idx,8; add.u64 addr,addr,off;\n  @valid ld.global.v2.u32 {a,b},[addr];\n  shr.u32 alpha,b,16; setp.eq.u32 needed,alpha,0; setp.ge.or.u32 needed,alpha,31744,needed;\n  // Nonfinite channels take the original half-to-float-to-half path.\n  and.b32 exp0,a,31744; setp.eq.or.u32 needed,exp0,31744,needed;\n  and.b32 exp0,a,0x7c000000; setp.eq.or.u32 needed,exp0,0x7c000000,needed;\n  and.b32 exp1,b,31744; setp.eq.or.u32 needed,exp1,31744,needed;\n  and.pred dirty,needed,valid; bar.red.or.pred any,0,dirty; @!any ret;\n  PUSH_GENERAL:\n"
+    },
+    {
+      "copy": [
+        27596,
+        2
+      ]
+    },
+    {
+      "copy": [
+        47358,
+        605
+      ]
+    },
+    {
+      "add": "ld.global.v2.u32 {%r54,%r56}, [%rd11];\n"
+    },
+    {
+      "copy": [
+        47992,
+        170
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        48193,
+        1490
+      ]
+    },
+    {
+      "add": "ld.global.v2.u32 {%r104,%r106}, [%rd13];\n"
+    },
+    {
+      "copy": [
+        49713,
+        172
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        49917,
+        3246
+      ]
+    },
+    {
+      "add": "ld.global.v2.u32 {%r200,%r202}, [%rd15];\n"
+    },
+    {
+      "copy": [
+        53193,
+        172
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        53397,
+        1312
+      ]
+    },
+    {
+      "add": "ld.global.v2.u32 {%r252,%r254}, [%rd17];\n"
+    },
+    {
+      "copy": [
+        54739,
+        172
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        54943,
+        45319
+      ]
+    },
+    {
+      "add": "ld.global.v2.u32 {%r945,%r947}, [%rd39];\n"
+    },
+    {
+      "copy": [
+        100292,
+        172
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        100496,
+        474
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        101000,
+        107
+      ]
+    },
+    {
+      "add": "st.global.v2.u32 [%rd39], {%r949,%r950};\n"
+    },
+    {
+      "copy": [
+        101139,
+        29
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2902 @@
+[
+  {
+    "program": "24",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      1,
+      9,
+      16
+    ],
+    "original_block": [
+      32,
+      1,
+      1
+    ],
+    "grid": [
+      2,
+      3,
+      8
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "24",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      2,
+      12,
+      16
+    ],
+    "original_block": [
+      32,
+      1,
+      1
+    ],
+    "grid": [
+      3,
+      3,
+      8
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "27",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      1,
+      3,
+      32
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      2,
+      3,
+      16
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "27",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      2,
+      3,
+      32
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      3,
+      3,
+      16
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "30",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      2,
+      5,
+      16
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      2,
+      5,
+      8
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "30",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      3,
+      6,
+      16
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      3,
+      6,
+      8
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "33",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      4,
+      9,
+      8
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      4,
+      9,
+      4
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "33",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      5,
+      12,
+      8
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      5,
+      12,
+      4
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "35",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      8,
+      72,
+      2
+    ],
+    "original_block": [
+      32,
+      1,
+      1
+    ],
+    "grid": [
+      8,
+      18,
+      2
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "35",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      10,
+      96,
+      2
+    ],
+    "original_block": [
+      32,
+      1,
+      1
+    ],
+    "grid": [
+      10,
+      24,
+      2
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      60,
+      36,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      2160,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      18,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      32
+    ],
+    "grid": [
+      1080,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      9,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      32
+    ],
+    "grid": [
+      540,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      8,
+      5,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      32
+    ],
+    "grid": [
+      135,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      4,
+      3,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      32
+    ],
+    "grid": [
+      68,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      80,
+      48,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      3840,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      24,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      32
+    ],
+    "grid": [
+      1920,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      12,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      32
+    ],
+    "grid": [
+      960,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      10,
+      6,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      32
+    ],
+    "grid": [
+      240,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      5,
+      3,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      32
+    ],
+    "grid": [
+      120,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "0",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      17,
+      3
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      8,
+      17,
+      3
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "0",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      23,
+      3
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      10,
+      23,
+      3
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "2",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      60,
+      68,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      20,
+      34,
+      1
+    ],
+    "block": [
+      192,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "2",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      80,
+      92,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      27,
+      46,
+      1
+    ],
+    "block": [
+      192,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "3",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      34,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      15,
+      17,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "3",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      46,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      20,
+      23,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "4",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      34,
+      1
+    ],
+    "original_block": [
+      32,
+      1,
+      8
+    ],
+    "grid": [
+      8,
+      9,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "4",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      46,
+      1
+    ],
+    "original_block": [
+      32,
+      1,
+      8
+    ],
+    "grid": [
+      10,
+      12,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      18,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      1080,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      9,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      540,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      8,
+      5,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      135,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      4,
+      3,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      68,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      24,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      1920,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      12,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      960,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      10,
+      6,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      240,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "22",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      5,
+      3,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      16
+    ],
+    "grid": [
+      120,
+      1,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "46",
+    "network": "utility",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      60,
+      34,
+      1
+    ],
+    "original_block": [
+      324,
+      1,
+      1
+    ],
+    "grid": [
+      60,
+      34,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "46",
+    "network": "utility",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      80,
+      45,
+      1
+    ],
+    "original_block": [
+      324,
+      1,
+      1
+    ],
+    "grid": [
+      80,
+      45,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "14",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      2,
+      5,
+      8
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      4,
+      3,
+      4
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "14",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      3,
+      6,
+      8
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      5,
+      3,
+      4
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "15",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      72,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      2
+    ],
+    "grid": [
+      15,
+      36,
+      2
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "15",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      96,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      2
+    ],
+    "grid": [
+      20,
+      48,
+      2
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "19",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      72,
+      1
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      30,
+      72,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "19",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      96,
+      1
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      40,
+      96,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "20",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      72,
+      1
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      15,
+      72,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "20",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      96,
+      1
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      20,
+      96,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "23",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      72,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      2
+    ],
+    "grid": [
+      15,
+      36,
+      2
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "23",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      96,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      2
+    ],
+    "grid": [
+      20,
+      48,
+      2
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "34",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      8,
+      72,
+      1
+    ],
+    "original_block": [
+      32,
+      1,
+      4
+    ],
+    "grid": [
+      8,
+      18,
+      4
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "34",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      10,
+      96,
+      1
+    ],
+    "original_block": [
+      32,
+      1,
+      4
+    ],
+    "grid": [
+      10,
+      24,
+      4
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "38",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      36,
+      1
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      15,
+      36,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "38",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      48,
+      1
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      20,
+      48,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "10",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      34,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      10,
+      17,
+      1
+    ],
+    "block": [
+      192,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "10",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      46,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      14,
+      23,
+      1
+    ],
+    "block": [
+      192,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "11",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      17,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      10,
+      17,
+      1
+    ],
+    "block": [
+      96,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "11",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      23,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      14,
+      23,
+      1
+    ],
+    "block": [
+      96,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "12",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      34,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      6
+    ],
+    "grid": [
+      15,
+      17,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "12",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      46,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      6
+    ],
+    "grid": [
+      20,
+      23,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "13",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      34,
+      3
+    ],
+    "original_block": [
+      32,
+      8,
+      1
+    ],
+    "grid": [
+      15,
+      34,
+      3
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 13184
+  },
+  {
+    "program": "13",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      46,
+      3
+    ],
+    "original_block": [
+      32,
+      8,
+      1
+    ],
+    "grid": [
+      20,
+      46,
+      3
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 13184
+  },
+  {
+    "program": "21",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      24,
+      1
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      30,
+      36,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "21",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      32,
+      1
+    ],
+    "original_block": [
+      32,
+      4,
+      1
+    ],
+    "grid": [
+      40,
+      48,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "16",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      8,
+      72,
+      1
+    ],
+    "original_block": [
+      32,
+      1,
+      4
+    ],
+    "grid": [
+      8,
+      9,
+      4
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "16",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      10,
+      96,
+      1
+    ],
+    "original_block": [
+      32,
+      1,
+      4
+    ],
+    "grid": [
+      10,
+      12,
+      4
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "25",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      4,
+      18,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      2,
+      9,
+      4
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "25",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      5,
+      24,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      5,
+      6,
+      4
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "26",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      2,
+      18,
+      2
+    ],
+    "original_block": [
+      32,
+      1,
+      8
+    ],
+    "grid": [
+      2,
+      5,
+      4
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "26",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      3,
+      24,
+      2
+    ],
+    "original_block": [
+      32,
+      1,
+      8
+    ],
+    "grid": [
+      3,
+      6,
+      4
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "5",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      8,
+      17,
+      1
+    ],
+    "original_block": [
+      32,
+      1,
+      8
+    ],
+    "grid": [
+      3,
+      17,
+      1
+    ],
+    "block": [
+      160,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "5",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      10,
+      23,
+      1
+    ],
+    "original_block": [
+      32,
+      1,
+      8
+    ],
+    "grid": [
+      4,
+      23,
+      1
+    ],
+    "block": [
+      160,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "6",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      17,
+      3
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      4,
+      9,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "6",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      23,
+      3
+    ],
+    "original_block": [
+      32,
+      2,
+      4
+    ],
+    "grid": [
+      5,
+      12,
+      1
+    ],
+    "block": [
+      256,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "7",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      17,
+      3
+    ],
+    "original_block": [
+      16,
+      16,
+      1
+    ],
+    "grid": [
+      1020,
+      1,
+      3
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "7",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      23,
+      3
+    ],
+    "original_block": [
+      16,
+      16,
+      1
+    ],
+    "grid": [
+      1840,
+      1,
+      3
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "9",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      60,
+      68,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      2
+    ],
+    "grid": [
+      15,
+      34,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "9",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      80,
+      92,
+      1
+    ],
+    "original_block": [
+      32,
+      2,
+      2
+    ],
+    "grid": [
+      20,
+      46,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "1",
+    "network": "DL2",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      17,
+      1
+    ],
+    "original_block": [
+      16,
+      16,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0,
+    "grid": [
+      1020,
+      1,
+      1
+    ]
+  },
+  {
+    "program": "1",
+    "network": "DL2",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      23,
+      1
+    ],
+    "original_block": [
+      16,
+      16,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0,
+    "grid": [
+      1840,
+      1,
+      1
+    ]
+  },
+  {
+    "program": "63",
+    "network": "utility",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      120,
+      68,
+      1
+    ],
+    "original_block": [
+      256,
+      1,
+      1
+    ],
+    "grid": [
+      15,
+      68,
+      1
+    ],
+    "block": [
+      32,
+      8,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "63",
+    "network": "utility",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      160,
+      90,
+      1
+    ],
+    "original_block": [
+      256,
+      1,
+      1
+    ],
+    "grid": [
+      20,
+      90,
+      1
+    ],
+    "block": [
+      32,
+      8,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "28",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      1,
+      6,
+      4
+    ],
+    "original_block": [
+      32,
+      5,
+      5
+    ],
+    "grid": [
+      4,
+      9,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "29",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      8,
+      5,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      8
+    ],
+    "grid": [
+      8,
+      18,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "31",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      1,
+      8,
+      5
+    ],
+    "original_block": [
+      16,
+      8,
+      8
+    ],
+    "grid": [
+      4,
+      18,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "32",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      15,
+      9,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      8
+    ],
+    "grid": [
+      8,
+      36,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "31",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      1,
+      15,
+      9
+    ],
+    "original_block": [
+      16,
+      8,
+      8
+    ],
+    "grid": [
+      8,
+      36,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "32",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      30,
+      18,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      8
+    ],
+    "grid": [
+      15,
+      72,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "36",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      1,
+      22,
+      14
+    ],
+    "original_block": [
+      8,
+      11,
+      11
+    ],
+    "grid": [
+      8,
+      72,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "37",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      60,
+      36,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      8
+    ],
+    "grid": [
+      15,
+      144,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "17",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      1,
+      30,
+      18
+    ],
+    "original_block": [
+      4,
+      16,
+      16
+    ],
+    "grid": [
+      8,
+      144,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "18",
+    "network": "DL1",
+    "output": [
+      1920,
+      1080
+    ],
+    "original_grid": [
+      120,
+      72,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      4
+    ],
+    "grid": [
+      15,
+      288,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "28",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      1,
+      8,
+      5
+    ],
+    "original_block": [
+      32,
+      5,
+      5
+    ],
+    "grid": [
+      5,
+      12,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "29",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      10,
+      6,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      8
+    ],
+    "grid": [
+      10,
+      24,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "31",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      1,
+      10,
+      6
+    ],
+    "original_block": [
+      16,
+      8,
+      8
+    ],
+    "grid": [
+      5,
+      24,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "32",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      20,
+      12,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      8
+    ],
+    "grid": [
+      10,
+      48,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "31",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      1,
+      20,
+      12
+    ],
+    "original_block": [
+      16,
+      8,
+      8
+    ],
+    "grid": [
+      10,
+      48,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "32",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      40,
+      24,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      8
+    ],
+    "grid": [
+      20,
+      96,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "36",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      1,
+      30,
+      18
+    ],
+    "original_block": [
+      8,
+      11,
+      11
+    ],
+    "grid": [
+      10,
+      96,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "37",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      80,
+      48,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      8
+    ],
+    "grid": [
+      20,
+      192,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "17",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      1,
+      40,
+      24
+    ],
+    "original_block": [
+      4,
+      16,
+      16
+    ],
+    "grid": [
+      10,
+      192,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  },
+  {
+    "program": "18",
+    "network": "DL1",
+    "output": [
+      2560,
+      1440
+    ],
+    "original_grid": [
+      160,
+      96,
+      1
+    ],
+    "original_block": [
+      4,
+      4,
+      4
+    ],
+    "grid": [
+      20,
+      384,
+      1
+    ],
+    "block": [
+      128,
+      1,
+      1
+    ],
+    "shared": 0
+  }
+]

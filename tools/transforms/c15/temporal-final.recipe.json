@@ -1,0 +1,126 @@
+{
+  "base_sha256": "2a5d5d27f10490ca7e4e0123c6ca786d249476ad8261df8a9f469c90c2125905",
+  "result_sha256": "2a149694c95d73430fafca96d9ed5aef7b41030f169fca14be8acce9885c8250",
+  "ops": [
+    {
+      "copy": [
+        0,
+        49511
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": "{ .reg .b32 x,y,lx,ly,hx,hy,bx,by,dx,dy,a,b,addr,z0,z1,z2,z3,zt,packed;\n.reg .f32 rx,ry,mag,tx,ty; .reg .b16 h0,h1; .reg .b64 key,off,dest;\n.reg .pred equal,whole,positive,ok;\nld.shared.f32 rx,[%r194+2052]; ld.shared.f32 ry,[%r194+2056];\nsetp.eq.b32 equal,rx,%f146; setp.eq.and.b32 equal,ry,%f147,equal;\nabs.f32 mag,rx; setp.lt.and.f32 equal,mag,4096.0,equal;\nabs.f32 mag,ry; setp.lt.and.f32 equal,mag,4096.0,equal;\nsetp.lt.and.u32 equal,%r179,4096,equal; setp.lt.and.u32 equal,%r180,4096,equal;\nadd.u32 bx,%r6,15; add.u32 by,%r7,15;\nsetp.lt.and.u32 equal,bx,%r179,equal; setp.lt.and.u32 equal,by,%r180,equal;\nbar.red.and.pred whole,0,equal; @!whole bra R2_SCATTER_0;\nsetp.ge.u32 ok,%r3,289; @ok bra $L__BB0_207;\ndiv.u32 y,%r3,17; rem.u32 x,%r3,17;\ncvt.rzi.s32.f32 dx,rx; cvt.rzi.s32.f32 dy,ry;\nsetp.gt.f32 positive,rx,0.0; @!positive add.s32 dx,dx,-1;\nsetp.gt.f32 positive,ry,0.0; @!positive add.s32 dy,dy,-1;\nadd.s32 bx,%r6,dx; add.s32 bx,bx,x; add.s32 by,%r7,dy; add.s32 by,by,y;\nsetp.lt.u32 ok,bx,%r179; setp.lt.and.u32 ok,by,%r180,ok; @!ok bra $L__BB0_207;\nsub.s32 lx,x,1; max.s32 lx,lx,0; min.u32 hx,x,15;\nsub.s32 ly,y,1; max.s32 ly,ly,0; min.u32 hy,y,15;\nmad.lo.u32 a,ly,18,lx; mad.lo.u32 b,hy,18,lx;\nmad.lo.u32 a,a,12,%r194; mad.lo.u32 b,b,12,%r194;\nld.shared.u32 z0,[a+236]; ld.shared.u32 z2,[b+236];\nsub.u32 addr,hx,lx; mul.lo.u32 addr,addr,12; add.u32 a,a,addr; add.u32 b,b,addr;\nld.shared.u32 z1,[a+236]; ld.shared.u32 z3,[b+236];\nmin.s32 zt,z0,z1; min.s32 z2,z2,z3; min.s32 zt,zt,z2;\nneg.ftz.f32 tx,rx; neg.ftz.f32 ty,ry;\ndiv.approx.ftz.f32 tx,tx,%f10; div.approx.ftz.f32 ty,ty,%f11;\ncvt.rn.f16.f32 h0,tx; cvt.rn.f16.f32 h1,ty;\nmov.b32 packed,{h1,h0}; mov.b64 key,{packed,zt};\nmad.lo.u32 addr,by,%r179,bx; mul.wide.u32 off,addr,8; add.u64 dest,%rd5,off;\nred.global.min.s64 [dest],key; bra $L__BB0_207;\nR2_SCATTER_0:\n"
+    },
+    {
+      "copy": [
+        27586,
+        2
+      ]
+    },
+    {
+      "copy": [
+        49511,
+        5022
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": "{ .reg .pred hot,signx,signy,valid,keep,depthOK; .reg .b32 ix,iy,dx,dy,x,y,addr,idx,stridex,stridey,iz;\n.reg .f32 fx,fy,z,delta,threshold; .reg .b64 out,off;\nsetp.eq.u32 hot,%r967,2; setp.eq.and.u32 hot,%r968,2,hot; @!hot bra GENERAL0;\nsetp.gt.ftz.f32 signx,%f14,0f00000000; setp.gt.ftz.f32 signy,%f15,0f00000000;\nselp.s32 dx,1,-1,signx; selp.s32 dy,1,-1,signy;\nmul.lo.s32 stridex,dx,12; mul.lo.s32 stridey,dy,216;\ncvt.rzi.ftz.s32.f32 ix,%f14; cvt.rzi.ftz.s32.f32 iy,%f15;\nadd.s32 ix,ix,%r12; add.s32 iy,iy,%r14;\ndiv.approx.ftz.f32 threshold,%f20,%f132; max.ftz.f32 threshold,0f3F800000,threshold;\n"
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": "add.u32 addr,%r200,228;\nmov.u32 x,ix; mov.u32 y,iy;\nsetp.lt.u32 valid,x,%r179; setp.lt.and.u32 valid,y,%r180,valid;\nld.shared.f32 fx,[addr]; ld.shared.f32 fy,[addr+4];\nsub.ftz.f32 fx,fx,%f14; sub.ftz.f32 fy,fy,%f15;\nmul.ftz.f32 delta,fy,fy; fma.rn.ftz.f32 delta,fx,fx,delta;\nsetp.lt.ftz.f32 keep,delta,threshold;\nld.shared.f32 z,[addr+8]; cvt.rzi.ftz.u32.f32 iz,z; cvt.rn.f32.u32 z,iz;\nsub.ftz.f32 z,z,%f16; abs.ftz.f32 z,z;\nsetp.lt.ftz.f32 depthOK,z,0f40400000; or.pred keep,keep,depthOK;\nand.pred keep,keep,valid; mad.lo.u32 idx,y,%r179,x; mul.wide.s32 off,idx,8;\nadd.u64 out,off,%rd5; @keep red.global.min.s64 [out],%rd6;\nadd.u32 addr,%r200,228;\nmov.u32 x,ix; mov.u32 y,iy;\nadd.u32 addr,addr,stridey; add.s32 y,y,dy;\nsetp.lt.u32 valid,x,%r179; setp.lt.and.u32 valid,y,%r180,valid;\nld.shared.f32 fx,[addr]; ld.shared.f32 fy,[addr+4];\nsub.ftz.f32 fx,fx,%f14; sub.ftz.f32 fy,fy,%f15;\nmul.ftz.f32 delta,fy,fy; fma.rn.ftz.f32 delta,fx,fx,delta;\nsetp.lt.ftz.f32 keep,delta,threshold;\nld.shared.f32 z,[addr+8]; cvt.rzi.ftz.u32.f32 iz,z; cvt.rn.f32.u32 z,iz;\nsub.ftz.f32 z,z,%f16; abs.ftz.f32 z,z;\nsetp.lt.ftz.f32 depthOK,z,0f40400000; or.pred keep,keep,depthOK;\nand.pred keep,keep,valid; mad.lo.u32 idx,y,%r179,x; mul.wide.s32 off,idx,8;\nadd.u64 out,off,%rd5; @keep red.global.min.s64 [out],%rd6;\nadd.u32 addr,%r200,228;\nmov.u32 x,ix; mov.u32 y,iy;\nadd.u32 addr,addr,stridex; add.s32 x,x,dx;\nsetp.lt.u32 valid,x,%r179; setp.lt.and.u32 valid,y,%r180,valid;\nld.shared.f32 fx,[addr]; ld.shared.f32 fy,[addr+4];\nsub.ftz.f32 fx,fx,%f14; sub.ftz.f32 fy,fy,%f15;\nmul.ftz.f32 delta,fy,fy; fma.rn.ftz.f32 delta,fx,fx,delta;\nsetp.lt.ftz.f32 keep,delta,threshold;\nld.shared.f32 z,[addr+8]; cvt.rzi.ftz.u32.f32 iz,z; cvt.rn.f32.u32 z,iz;\nsub.ftz.f32 z,z,%f16; abs.ftz.f32 z,z;\nsetp.lt.ftz.f32 depthOK,z,0f40400000; or.pred keep,keep,depthOK;\nand.pred keep,keep,valid; mad.lo.u32 idx,y,%r179,x; mul.wide.s32 off,idx,8;\nadd.u64 out,off,%rd5; @keep red.global.min.s64 [out],%rd6;\nadd.u32 addr,%r200,228;\nmov.u32 x,ix; mov.u32 y,iy;\nadd.u32 addr,addr,stridex; add.s32 x,x,dx;\nadd.u32 addr,addr,stridey; add.s32 y,y,dy;\nsetp.lt.u32 valid,x,%r179; setp.lt.and.u32 valid,y,%r180,valid;\nld.shared.f32 fx,[addr]; ld.shared.f32 fy,[addr+4];\nsub.ftz.f32 fx,fx,%f14; sub.ftz.f32 fy,fy,%f15;\nmul.ftz.f32 delta,fy,fy; fma.rn.ftz.f32 delta,fx,fx,delta;\nsetp.lt.ftz.f32 keep,delta,threshold;\nld.shared.f32 z,[addr+8]; cvt.rzi.ftz.u32.f32 iz,z; cvt.rn.f32.u32 z,iz;\nsub.ftz.f32 z,z,%f16; abs.ftz.f32 z,z;\nsetp.lt.ftz.f32 depthOK,z,0f40400000; or.pred keep,keep,depthOK;\nand.pred keep,keep,valid; mad.lo.u32 idx,y,%r179,x; mul.wide.s32 off,idx,8;\nadd.u64 out,off,%rd5; @keep red.global.min.s64 [out],%rd6;\nbra $L__BB0_207;\nGENERAL0:\n"
+    },
+    {
+      "copy": [
+        27586,
+        2
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        54533,
+        54271
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": "{ .reg .b32 x,y,lx,ly,hx,hy,bx,by,dx,dy,a,b,addr,z0,z1,z2,z3,zt,packed;\n.reg .f32 rx,ry,mag,tx,ty; .reg .b16 h0,h1; .reg .b64 key,off,dest;\n.reg .pred equal,whole,positive,ok;\nld.shared.f32 rx,[%r758+2052]; ld.shared.f32 ry,[%r758+2056];\nsetp.eq.b32 equal,rx,%f884; setp.eq.and.b32 equal,ry,%f885,equal;\nabs.f32 mag,rx; setp.lt.and.f32 equal,mag,4096.0,equal;\nabs.f32 mag,ry; setp.lt.and.f32 equal,mag,4096.0,equal;\nsetp.lt.and.u32 equal,%r179,4096,equal; setp.lt.and.u32 equal,%r180,4096,equal;\nadd.u32 bx,%r6,15; add.u32 by,%r7,15;\nsetp.lt.and.u32 equal,bx,%r179,equal; setp.lt.and.u32 equal,by,%r180,equal;\nbar.red.and.pred whole,0,equal; @!whole bra R2_SCATTER_1;\nsetp.ge.u32 ok,%r3,289; @ok bra $L__BB0_339;\ndiv.u32 y,%r3,17; rem.u32 x,%r3,17;\ncvt.rzi.s32.f32 dx,rx; cvt.rzi.s32.f32 dy,ry;\nsetp.gt.f32 positive,rx,0.0; @!positive add.s32 dx,dx,-1;\nsetp.gt.f32 positive,ry,0.0; @!positive add.s32 dy,dy,-1;\nadd.s32 bx,%r6,dx; add.s32 bx,bx,x; add.s32 by,%r7,dy; add.s32 by,by,y;\nsetp.lt.u32 ok,bx,%r179; setp.lt.and.u32 ok,by,%r180,ok; @!ok bra $L__BB0_339;\nsub.s32 lx,x,1; max.s32 lx,lx,0; min.u32 hx,x,15;\nsub.s32 ly,y,1; max.s32 ly,ly,0; min.u32 hy,y,15;\nmad.lo.u32 a,ly,18,lx; mad.lo.u32 b,hy,18,lx;\nmad.lo.u32 a,a,12,%r758; mad.lo.u32 b,b,12,%r758;\nld.shared.u32 z0,[a+236]; ld.shared.u32 z2,[b+236];\nsub.u32 addr,hx,lx; mul.lo.u32 addr,addr,12; add.u32 a,a,addr; add.u32 b,b,addr;\nld.shared.u32 z1,[a+236]; ld.shared.u32 z3,[b+236];\nmin.s32 zt,z0,z1; min.s32 z2,z2,z3; min.s32 zt,zt,z2;\nneg.ftz.f32 tx,rx; neg.ftz.f32 ty,ry;\ndiv.approx.ftz.f32 tx,tx,%f10; div.approx.ftz.f32 ty,ty,%f11;\ncvt.rn.f16.f32 h0,tx; cvt.rn.f16.f32 h1,ty;\nmov.b32 packed,{h1,h0}; mov.b64 key,{packed,zt};\nmad.lo.u32 addr,by,%r179,bx; mul.wide.u32 off,addr,8; add.u64 dest,%rd7,off;\nred.global.min.s64 [dest],key; bra $L__BB0_339;\nR2_SCATTER_1:\n"
+    },
+    {
+      "copy": [
+        27586,
+        2
+      ]
+    },
+    {
+      "copy": [
+        108804,
+        5093
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": "{ .reg .pred hot,signx,signy,valid,keep,depthOK; .reg .b32 ix,iy,dx,dy,x,y,addr,idx,stridex,stridey,iz;\n.reg .f32 fx,fy,z,delta,threshold; .reg .b64 out,off;\nsetp.eq.u32 hot,%r969,2; setp.eq.and.u32 hot,%r970,2,hot; @!hot bra GENERAL1;\nsetp.gt.ftz.f32 signx,%f125,0f00000000; setp.gt.ftz.f32 signy,%f126,0f00000000;\nselp.s32 dx,1,-1,signx; selp.s32 dy,1,-1,signy;\nmul.lo.s32 stridex,dx,12; mul.lo.s32 stridey,dy,216;\ncvt.rzi.ftz.s32.f32 ix,%f125; cvt.rzi.ftz.s32.f32 iy,%f126;\nadd.s32 ix,ix,%r763; add.s32 iy,iy,%r14;\ndiv.approx.ftz.f32 threshold,%f131,%f132; max.ftz.f32 threshold,0f3F800000,threshold;\n"
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "add": "add.u32 addr,%r771,228;\nmov.u32 x,ix; mov.u32 y,iy;\nsetp.lt.u32 valid,x,%r179; setp.lt.and.u32 valid,y,%r180,valid;\nld.shared.f32 fx,[addr]; ld.shared.f32 fy,[addr+4];\nsub.ftz.f32 fx,fx,%f125; sub.ftz.f32 fy,fy,%f126;\nmul.ftz.f32 delta,fy,fy; fma.rn.ftz.f32 delta,fx,fx,delta;\nsetp.lt.ftz.f32 keep,delta,threshold;\nand.pred keep,keep,valid; mad.lo.u32 idx,y,%r179,x; mul.wide.s32 off,idx,8;\nadd.u64 out,off,%rd7; @keep red.global.min.s64 [out],%rd8;\nadd.u32 addr,%r771,228;\nmov.u32 x,ix; mov.u32 y,iy;\nadd.u32 addr,addr,stridey; add.s32 y,y,dy;\nsetp.lt.u32 valid,x,%r179; setp.lt.and.u32 valid,y,%r180,valid;\nld.shared.f32 fx,[addr]; ld.shared.f32 fy,[addr+4];\nsub.ftz.f32 fx,fx,%f125; sub.ftz.f32 fy,fy,%f126;\nmul.ftz.f32 delta,fy,fy; fma.rn.ftz.f32 delta,fx,fx,delta;\nsetp.lt.ftz.f32 keep,delta,threshold;\nand.pred keep,keep,valid; mad.lo.u32 idx,y,%r179,x; mul.wide.s32 off,idx,8;\nadd.u64 out,off,%rd7; @keep red.global.min.s64 [out],%rd8;\nadd.u32 addr,%r771,228;\nmov.u32 x,ix; mov.u32 y,iy;\nadd.u32 addr,addr,stridex; add.s32 x,x,dx;\nsetp.lt.u32 valid,x,%r179; setp.lt.and.u32 valid,y,%r180,valid;\nld.shared.f32 fx,[addr]; ld.shared.f32 fy,[addr+4];\nsub.ftz.f32 fx,fx,%f125; sub.ftz.f32 fy,fy,%f126;\nmul.ftz.f32 delta,fy,fy; fma.rn.ftz.f32 delta,fx,fx,delta;\nsetp.lt.ftz.f32 keep,delta,threshold;\nand.pred keep,keep,valid; mad.lo.u32 idx,y,%r179,x; mul.wide.s32 off,idx,8;\nadd.u64 out,off,%rd7; @keep red.global.min.s64 [out],%rd8;\nadd.u32 addr,%r771,228;\nmov.u32 x,ix; mov.u32 y,iy;\nadd.u32 addr,addr,stridex; add.s32 x,x,dx;\nadd.u32 addr,addr,stridey; add.s32 y,y,dy;\nsetp.lt.u32 valid,x,%r179; setp.lt.and.u32 valid,y,%r180,valid;\nld.shared.f32 fx,[addr]; ld.shared.f32 fy,[addr+4];\nsub.ftz.f32 fx,fx,%f125; sub.ftz.f32 fy,fy,%f126;\nmul.ftz.f32 delta,fy,fy; fma.rn.ftz.f32 delta,fx,fx,delta;\nsetp.lt.ftz.f32 keep,delta,threshold;\nand.pred keep,keep,valid; mad.lo.u32 idx,y,%r179,x; mul.wide.s32 off,idx,8;\nadd.u64 out,off,%rd7; @keep red.global.min.s64 [out],%rd8;\nbra $L__BB0_339;\nGENERAL1:\n"
+    },
+    {
+      "copy": [
+        27586,
+        2
+      ]
+    },
+    {
+      "copy": [
+        0,
+        1
+      ]
+    },
+    {
+      "copy": [
+        113897,
+        28191
+      ]
+    }
+  ]
+}
